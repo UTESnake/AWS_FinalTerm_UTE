@@ -273,14 +273,14 @@ Bảng 5.1. Đối chiếu các kịch bản chi phí vận hành cụm thực n
 
 | Mã kịch bản | Mô tả chính sách vận hành | Giờ chạy EC2 | Chi phí EC2 | Chi phí EBS 98 GiB | DynamoDB + S3/CW | Tổng ước tính | Đánh giá so với quỹ Lab $50 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| `SCEN-W1` | **Tuần 1 thực tế** (chỉ VPC, SG, S3 Endpoint, 3 tệp S3, Log Group) | 0 giờ | $0,00 | $0,00 | ≤ $0,01 | **~$0,00 – $0,01** | Đã xác nhận `0,00 USD` trên Cost Explorer |
-| `SCEN-4H` | 1 buổi Benchmark 4 giờ rồi `Terminate` xóa EBS cuối buổi | 4 giờ | $1,16 | $0,04 | $0,33 | **$1,53** | Rất an toàn (~3,1% quỹ Lab) |
-| `SCEN-16H-TERM` | **Lộ trình khuyến nghị Tuần 2–4:** 16 giờ chạy, `Terminate` cuối mỗi phiên | 16 giờ | $4,66 | $0,17 | $1,65 | **$6,48** | Tối ưu FinOps (~13,0% quỹ Lab) |
+| `SCEN-W1` | **Tuần 1 thực tế** (chỉ VPC, SG, S3 Endpoint, 3 tệp S3, Log Group) | 0 giờ | $0,00 | $0,00 | ≤ $0,01 | **$0,00 – $0,01** | Đã xác nhận `0,00 USD` trên Cost Explorer |
+| `SCEN-4H` | 1 buổi Benchmark 4 giờ rồi `Terminate` xóa EBS cuối buổi | 4 giờ | $1,16 | $0,04 | $0,33 | **$1,53** | Rất an toàn (khoảng 3,1% quỹ Lab) |
+| `SCEN-16H-TERM` | **Lộ trình khuyến nghị Tuần 2–4:** 16 giờ chạy, `Terminate` cuối mỗi phiên | 16 giờ | $4,66 | $0,17 | $1,65 | **$6,48** | Tối ưu FinOps (khoảng 13,0% quỹ Lab) |
 | `SCEN-16H-STOP` | 16 giờ chạy nhưng chỉ `Stop` EC2, giữ `98 GiB EBS` suốt 21 ngày | 16 giờ | $4,66 | $5,49 | $1,65 | **$11,80** | Phí EBS nhàn rỗi chiếm tới 46,5% tổng chi phí |
 | `SCEN-DDB-ONLY` | Riêng nhánh DynamoDB On-Demand (2 triệu ghi 1 KB + 2 triệu đọc 4 KB) | 0 giờ | $0,00 | $0,00 | $3,05 | **$3,05** | Minh chứng ưu thế $0 phí nhàn rỗi của Serverless |
-| `SCEN-24X7-RISK` | **Rủi ro quên tắt 4 máy EC2** chạy liên tục 30 ngày (720 giờ) | 720 giờ | $209,66 | $7,84 | $2,00 | **$219,50** | **Làm cạn sạch quỹ $50 chỉ sau ~6,5 ngày!** |
+| `SCEN-24X7-RISK` | **Rủi ro quên tắt 4 máy EC2** chạy liên tục 30 ngày (720 giờ) | 720 giờ | $209,66 | $7,84 | $2,00 | **$219,50** | **Làm cạn sạch quỹ $50 chỉ sau khoảng 6,5 ngày!** |
 
-Phân tích ở Bảng 5.1 và Hình 5.1 mang lại hai kết luận vận hành then chốt cho Tuần 2–4: (1) bắt buộc tự động hóa việc cài đặt cụm Cassandra bằng IaC / UserData để có thể **`Terminate` giải phóng cả ổ đĩa EBS 98 GiB** sau khi đẩy kết quả đo lên S3, giúp tiết kiệm ~45% chi phí so với chỉ `Stop` máy ảo; và (2) việc để quên cụm 4 máy chạy qua đêm nhiều ngày sẽ đốt cháy toàn bộ ngân sách $50 của Learner Lab trước khi tới tuần bảo vệ.
+Phân tích ở Bảng 5.1 và Hình 5.1 mang lại hai kết luận vận hành then chốt cho Tuần 2–4: (1) bắt buộc tự động hóa việc cài đặt cụm Cassandra bằng IaC / UserData để có thể **`Terminate` giải phóng cả ổ đĩa EBS 98 GiB** sau khi đẩy kết quả đo lên S3, giúp tiết kiệm khoảng 45% chi phí so với chỉ `Stop` máy ảo; và (2) việc để quên cụm 4 máy chạy qua đêm nhiều ngày sẽ đốt cháy toàn bộ ngân sách $50 của Learner Lab trước khi tới tuần bảo vệ.
 
 ### 5.2 Lộ trình triển khai Tuần 2–4
 

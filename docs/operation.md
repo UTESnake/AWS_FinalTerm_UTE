@@ -58,7 +58,7 @@ python tuan_1/scripts/generate_week1_charts.py
 - **Trong Tuần 1:** Stack `cassandra-dynamodb-week1` chỉ tạo VPC, Subnets, Internet Gateway, Route Table, Security Groups, S3 Gateway Endpoint ($0/giờ), S3 Evidence Bucket (3 tệp nhỏ = `3.856 byte`) và CloudWatch Log Group (retention 7 ngày). Không có EC2, EBS, NAT Gateway hay bảng DynamoDB Provisioned nào chạy ngầm; chi phí lũy kế đọc từ AWS Cost Explorer tại mốc kiểm chứng là **0,00 USD**.
 - **Từ Tuần 2–4 (khi khởi chạy 3 × `t3.large` + 1 × `t3.medium`):**
   1. Trước khi đóng phiên Learner Lab, bắt buộc **Stop** hoặc **Terminate** toàn bộ 4 máy ảo EC2.
-  2. Lưu ý: lệnh **Stop EC2** dừng tính phí vCPU ($0,2912/giờ) nhưng **không xóa 98 GiB EBS gp3** (~$7,84/tháng). Khi đã đẩy toàn bộ kết quả raw benchmark và manifest lên S3 Evidence Bucket, ưu tiên **Terminate** cụm compute để giải phóng cả ổ đĩa EBS theo cờ `DeleteOnTermination=true`.
+  2. Lưu ý: lệnh **Stop EC2** dừng tính phí vCPU ($0,2912/giờ) nhưng **không xóa 98 GiB EBS gp3** (khoảng $7,84/tháng). Khi đã đẩy toàn bộ kết quả raw benchmark và manifest lên S3 Evidence Bucket, ưu tiên **Terminate** cụm compute để giải phóng cả ổ đĩa EBS theo cờ `DeleteOnTermination=true`.
 - **Thu hồi hoàn toàn nền tảng Tuần 1 (chỉ thực hiện khi kết thúc môn học hoặc muốn dựng lại từ đầu):**
 
 ```powershell

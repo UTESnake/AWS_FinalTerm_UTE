@@ -89,7 +89,7 @@ flowchart TB
 | **Application SG** | `sg-04925539a7da21b24` | **Inbound: KHÔNG CÓ** · Outbound: All | Máy Driver chỉ chủ động mở kết nối ra CQL 9042, DynamoDB API và SSM; chặn mọi kết nối từ Internet |
 | **Cassandra SG** | `sg-016c740b1b99c1cf3` | TCP `9042` từ `sg-04925539a7da21b24`<br/>TCP `7000–7001` từ `sg-016c740b1b99c1cf3` | Chỉ nhận truy vấn CQL từ tầng ứng dụng và gossip/TLS liên node trong cùng cụm; **tuyệt đối không mở cổng `22`, `9042`, `7000` ra `0.0.0.0/0`** |
 
-> **Lưu ý kiến trúc cho bảo vệ vấn đáp:** Việc đặt EC2 trong subnet có tuyến ra Internet Gateway nhưng khóa hoàn toàn chiều vào (0 public inbound rules) và quản trị qua **AWS Systems Manager Session Manager** (`LabInstanceProfile`) là mô hình tối ưu chi phí chuẩn cho AWS Learner Lab: vừa loại bỏ bề mặt tấn công SSH/CQL công khai, vừa tránh khoản phí cố định ~$32,40/tháng của NAT Gateway. Trong môi trường sản xuất doanh nghiệp (Production), các node dữ liệu sẽ đặt ở Private Subnet kết hợp VPC Interface Endpoints cho SSM/CloudWatch và mã hóa mTLS liên node.
+> **Lưu ý kiến trúc cho bảo vệ vấn đáp:** Việc đặt EC2 trong subnet có tuyến ra Internet Gateway nhưng khóa hoàn toàn chiều vào (0 public inbound rules) và quản trị qua **AWS Systems Manager Session Manager** (`LabInstanceProfile`) là mô hình tối ưu chi phí chuẩn cho AWS Learner Lab: vừa loại bỏ bề mặt tấn công SSH/CQL công khai, vừa tránh khoản phí cố định khoảng $32,40/tháng của NAT Gateway. Trong môi trường sản xuất doanh nghiệp (Production), các node dữ liệu sẽ đặt ở Private Subnet kết hợp VPC Interface Endpoints cho SSM/CloudWatch và mã hóa mTLS liên node.
 
 ## 4. Ranh giới triển khai Tuần 1 so với Tuần 2–4
 
