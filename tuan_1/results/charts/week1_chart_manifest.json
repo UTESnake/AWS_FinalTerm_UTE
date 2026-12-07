@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "architecturePngSha256": "6702d27ec695ff638772b9ba76435e2ee2099fa6c27c1c87cbe4e7bb579013b3",
+  "architectureSvgSha256": "1c184fbbd222248cebef5abed596ce7c6b2b1e23f89f4342010dadcc94dfdb2f",
+  "sourceCsvDirectory": "tuan_1/docs/Bao_cao_tuan_1_CSV_24110345_24110348",
+  "charts": [
+    {
+      "chart": "01_quota_and_resource_budget.png",
+      "source_csv": "resource_quota_and_capacity.csv",
+      "rows_used": 6,
+      "sha256": "c2edf9ff0264bebc8eee536435f40c8e30e391112b780e48d5e8e25f8a4ce01b",
+      "size_bytes": 162739
+    },
+    {
+      "chart": "02_cfn_provisioning_and_checks.png",
+      "source_csv": [
+        "cfn_stack_resources.csv",
+        "live_security_and_network_checks.csv"
+      ],
+      "rows_used": 35,
+      "sha256": "32b5fb15b225a05039bec2627f71cf6399669d8db4c579674a42b6c9c8c363c6",
+      "size_bytes": 225154
+    },
+    {
+      "chart": "03_rf3_quorum_fault_tolerance.png",
+      "source_csv": "consistency_quorum_matrix.csv",
+      "rows_used": 10,
+      "sha256": "3e6e8d3dba88dd063828def6528c018590437c20229c7701b03238335a71330f",
+      "size_bytes": 169452
+    },
+    {
+      "chart": "04_session_cost_comparison.png",
+      "source_csv": "session_cost_projection.csv",
+      "rows_used": 7,
+      "sha256": "bf7817ee23421c026c66a8b3f17971fb78f1e01c741b22fcfbbb44fd110cc619",
+      "size_bytes": 142545
+    },
+    {
+      "chart": "05_tag_compliance_matrix.png",
+      "source_csv": "tag_compliance_audit.csv",
+      "rows_used": 12,
+      "sha256": "a44c74cff8feb3e90396445d7354c5df18c6afd36f9daef28af3ad2bac3ddd8f",
+      "size_bytes": 276067
+    },
+    {
+      "chart": "06_cli_live_evidence_snapshot.png",
+      "source_csv": "live_security_and_network_checks.csv",
+      "account": "263713650682",
+      "verified_at_utc": "2026-12-07T13:26:07Z",
+      "sha256": "033493382e5b5b95908a9df9180a4f9879fdb94b25208a858b86d1d642ee7e3f",
+      "size_bytes": 217705
+    }
+  ]
+}

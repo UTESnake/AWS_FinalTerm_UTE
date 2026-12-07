@@ -23,7 +23,7 @@ Metadata:
       ProjectName:
         default: Project tag and name prefix
       Owner:
-        default: Owner tag (student ID)
+        default: Owner tag (student IDs)
 
 Parameters:
   ProjectName:
@@ -33,7 +33,7 @@ Parameters:
     ConstraintDescription: Use 3-32 lowercase letters, digits, and hyphens.
   Owner:
     Type: String
-    Default: '24110345'
+    Default: '24110345-24110348'
     AllowedPattern: '^[A-Za-z0-9._@-]{2,64}$'
   Environment:
     Type: String

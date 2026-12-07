@@ -1,0 +1,7 @@
+component,az,subnet_cidr,instance_type,instance_count,vcpu_total,ram_gib_total,ebs_type,ebs_gib_total,ebs_iops,ebs_throughput_mibs,ec2_hourly_usd,week1_state
+Cassandra Node 1 (Seed),us-east-1a,10.20.10.0/24,t3.large,1,2,8,gp3,30,3000,125,0.0832,Planned_Not_Launched
+Cassandra Node 2 (Seed),us-east-1b,10.20.20.0/24,t3.large,1,2,8,gp3,30,3000,125,0.0832,Planned_Not_Launched
+Cassandra Node 3,us-east-1c,10.20.30.0/24,t3.large,1,2,8,gp3,30,3000,125,0.0832,Planned_Not_Launched
+Event Writer & Benchmark Driver,us-east-1a,10.20.10.0/24,t3.medium,1,2,4,gp3,8,3000,125,0.0416,Planned_Not_Launched
+TOTAL_PLANNED_WEEK2_CLUSTER,3 AZs (a/b/c),10.20.0.0/16,3x t3.large + 1x t3.medium,4,8,28,gp3 (encrypted),98,12000,500,0.2912,100%_vCPU_98%_EBS_Within_Cap
+TOPIC_AND_LEARNER_LAB_LIMIT,us-east-1,N/A,nano..large only,9,8,36,gp2/gp3 max,100,27000,1125,N/A,Hard_Constraint_Ceiling

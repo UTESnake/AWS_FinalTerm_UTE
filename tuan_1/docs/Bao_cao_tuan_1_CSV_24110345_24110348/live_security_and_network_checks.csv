@@ -1,0 +1,17 @@
+check_id,category,check_name,target_resource,expected,observed,api_latency_ms,status
+CHK-01,Identity & Session,AWS Learner Lab STS session active,263713650682,us-east-1 voclabs session valid,Account=263713650682 (voclabs/24110345),1630.96,PASS
+CHK-02,CloudFormation,Foundation stack converged (19 resources),cassandra-dynamodb-week1,CREATE_COMPLETE or UPDATE_COMPLETE,UPDATE_COMPLETE (19/19 resources),1591.71,PASS
+CHK-03,VPC Networking,VPC CIDR 10.20.0.0/16 & DNS enabled,vpc-0e07c466dca9165bd,"10.20.0.0/16, State=available","10.20.0.0/16, State=available",1792.22,PASS
+CHK-04,Multi-AZ Topology,Three /24 subnets across three distinct AZs,"subnet-075a398a651817ae8,subnet-0742aa160cd819ebc,subnet-0078f0e6acb111a18",3 subnets in 3 AZs (us-east-1a/b/c),3 subnets (us-east-1a/us-east-1b/us-east-1c; 10.20.10.0/24/10.20.20.0/24/10.20.30.0/24),294.89,PASS
+CHK-05,Routing & Egress,Internet Gateway & S3 prefix route active,rtb-057d626f5b0666233,IGW 0.0.0.0/0 + S3 pl-* active,3 active routes on rtb-057d626f5b0666233,595.85,PASS
+CHK-06,Security Groups,CQL TCP 9042 restricted to Application SG,sg-016c740b1b99c1cf3,sg-04925539a7da21b24,sg-04925539a7da21b24,294.5,PASS
+CHK-07,Security Groups,Internode TCP 7000-7001 self-referenced only,sg-016c740b1b99c1cf3,sg-016c740b1b99c1cf3,sg-016c740b1b99c1cf3,294.5,PASS
+CHK-08,Security Groups,Zero public inbound rules (no 0.0.0.0/0 SSH/CQL),"sg-016c740b1b99c1cf3,sg-04925539a7da21b24",0 public ingress rules,0 rules with 0.0.0.0/0,294.5,PASS
+CHK-09,S3 Security,S3 default encryption AES256 & Versioning,cassandra-dynamodb-lab-263713650682-us-east-1-evidence,AES256 + Versioning=Enabled,"SSE=AES256, Versioning=Enabled",1623.23,PASS
+CHK-10,S3 Security,"S3 Block Public Access (4/4), HTTPS-only & Ownership",cassandra-dynamodb-lab-263713650682-us-east-1-evidence,"BPA=4/4, IsPublic=False, BucketOwnerEnforced","BPA=4/4, IsPublic=False, BucketOwnerEnforced",791.58,PASS
+CHK-11,S3 FinOps Lifecycle,S3 lifecycle cleanup for multipart & noncurrent versions,cassandra-dynamodb-lab-263713650682-us-east-1-evidence,AbortIncompleteUploads(7d) + ExpireNoncurrent(30d),AbortIncompleteUploads+ExpireNoncurrentEvidence,280.95,PASS
+CHK-12,VPC Endpoint,S3 Gateway Endpoint available (zero hourly fee),vpce-0539a85af3fbccb7a,"State=available, Type=Gateway","State=available, Type=Gateway",305.55,PASS
+CHK-13,IAM Guardrails,Existing LabRole & LabInstanceProfile verified (no new IAM),LabRole / LabInstanceProfile,LabInstanceProfile binds LabRole,LabRole in ['LabRole'],1943.74,PASS
+CHK-14,S3 E2E Roundtrip,Encrypted S3 evidence upload & SHA-256 readback,s3://cassandra-dynamodb-lab-263713650682-us-east-1-evidence/week1/*,"3 objects uploaded, 3/3 SHA-256 match","3 objects (3856 bytes), 3/3 SHA-256 matched",2408.93,PASS
+CHK-15,CloudWatch E2E,Log Group 7-day retention & live audit event readback,/aws/cassandra-dynamodb/cassandra-dynamodb-lab,"Retention=7d, audit event persisted","Retention=7d, Stream=week1-foundation-verification",2547.99,PASS
+CHK-16,Governance & Cost,Team tag Owner=24110345-24110348 & 0 billable EC2 in Week 1,All 12 tagged scopes + EC2 filter,"12/12 tags PASS, 0 EC2 instances","12/12 tags PASS, 0 EC2",324.82,PASS

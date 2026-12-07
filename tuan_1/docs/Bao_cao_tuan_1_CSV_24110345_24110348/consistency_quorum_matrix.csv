@@ -1,0 +1,11 @@
+engine,cluster_state,alive_replicas,mode_or_cl,required_write_acks,required_read_acks,strong_overlap_w_plus_r_gt_n,max_node_failures_tolerated,expected_write_availability,cap_pacelc_profile
+Apache Cassandra (RF=3),3/3 Nodes Healthy,3,"ONE (W=1, R=1)",1,1,No (1+1 <= 3),2,100% (Available),"AP / EL: lowest write latency, eventual read convergence"
+Apache Cassandra (RF=3),3/3 Nodes Healthy,3,"QUORUM (W=2, R=2)",2,2,Yes (2+2 > 3),1,100% (Available),Balanced tunable consistency: tolerates 1 AZ failure with strong R/W overlap
+Apache Cassandra (RF=3),3/3 Nodes Healthy,3,"ALL (W=3, R=1)",3,1,Yes (3+1 > 3),0,100% (Tail-latency bound by slowest AZ),"CP-leaning write: zero fault tolerance, highest p99 write latency"
+Apache Cassandra (RF=3),2/3 Nodes (Kill 1 Node),2,"ONE (W=1, R=1)",1,1,No (1+1 <= 3),2,100% (Available + Hinted Handoff),AP survives 1 killed node; coordinator buffers hints for downed replica
+Apache Cassandra (RF=3),2/3 Nodes (Kill 1 Node),2,"QUORUM (W=2, R=2)",2,2,Yes (2+2 > 3),1,100% (Both remaining nodes must ack),Maintains strong R/W overlap during single-node outage without data loss
+Apache Cassandra (RF=3),2/3 Nodes (Kill 1 Node),2,"ALL (W=3, R=3)",3,3,Yes (3+3 > 3),0,0% (UnavailableException),Sacrifices Availability (A) immediately when 1 replica is unreachable
+Apache Cassandra (RF=3),1/3 Nodes (Kill 2 Nodes),1,"ONE (W=1, R=1)",1,1,No (1+1 <= 3),2,100% (Single surviving replica),Extreme AP availability; stale read risk until repair/hint replay
+Apache Cassandra (RF=3),1/3 Nodes (Kill 2 Nodes),1,"QUORUM (W=2, R=2)",2,2,Yes (2+2 > 3),1,0% (UnavailableException),Quorum lost (1 < 2); rejects writes to preserve consistency invariant
+Amazon DynamoDB (Managed 3-AZ),AWS Managed Multi-AZ,3,PutItem + Eventual Read (ConsistentRead=false),2,1,"No (Read hits any 1 replica, 0.5 RCU/4KB)",1,99.99% SLA (Managed Paxos storage quorum),Paxos durable write ack; eventual read halves RCU cost vs strong read
+Amazon DynamoDB (Managed 3-AZ),AWS Managed Multi-AZ,3,PutItem + Strong Read (ConsistentRead=true),2,2,"Yes (Leader/quorum read, 1.0 RCU/4KB)",1,99.99% SLA (No manual node ops),PC / EC: linearizable per-item read-after-write at 2x read unit cost

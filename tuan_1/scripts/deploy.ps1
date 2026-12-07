@@ -7,7 +7,7 @@ param(
     [string]$ProjectName = 'cassandra-dynamodb-lab',
 
     [ValidatePattern('^[A-Za-z0-9._@-]{2,64}$')]
-    [string]$Owner = '24110345',
+    [string]$Owner = '24110345-24110348',
 
     [string]$StackName = 'cassandra-dynamodb-week1',
     [string]$LabRoleName = 'LabRole',

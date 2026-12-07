@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "collectedAtUtc": "2026-12-07T13:26:07Z",
+  "collectedAtVn": "2026-12-07T20:26:07+07:00",
+  "account": "263713650682",
+  "region": "us-east-1",
+  "principalArn": "arn:aws:sts::263713650682:assumed-role/voclabs/user5661052=24110345@student.hcmute.edu.vn",
+  "stackName": "cassandra-dynamodb-week1",
+  "stackId": "arn:aws:cloudformation:us-east-1:263713650682:stack/cassandra-dynamodb-week1/d3cc9b70-f23b-11f1-9062-0affc1c08e6f",
+  "stackStatus": "UPDATE_COMPLETE",
+  "ownerTag": "24110345-24110348",
+  "activeProjectEc2Count": 0,
+  "s3EvidenceBucket": {
+    "bucketName": "cassandra-dynamodb-lab-263713650682-us-east-1-evidence",
+    "sseAlgorithm": "AES256",
+    "versioning": "Enabled",
+    "publicAccessBlocked": true,
+    "policyIsPublic": false,
+    "objectOwnership": "BucketOwnerEnforced",
+    "lifecycleRules": [
+      "AbortIncompleteUploads",
+      "ExpireNoncurrentEvidence"
+    ],
+    "verifiedObjects": [
+      {
+        "key": "week1/foundation-manifest.json",
+        "sizeBytes": 1115,
+        "sha256": "42e6ff65949b756249c1f01f7f153496b3d8f89d89cfdd14f37f6c5100647866",
+        "sha256Matched": true,
+        "versionId": "ooOE1f0WeEOGnzee7bnAD_FxmYzzELTn",
+        "etag": "f47d8d7a6c51479ec30a1edce59db6ae",
+        "sseAlgorithm": "AES256"
+      },
+      {
+        "key": "week1/cassandra-schema.cql",
+        "sizeBytes": 1304,
+        "sha256": "bc6d9c1d05aa46ef1cf23be00600e9954d7e14f1b5a74f4449f8b7fe763a69e0",
+        "sha256Matched": true,
+        "versionId": "2JBvq3.Jsfad3KF4PvKomqXj84Ky75P9",
+        "etag": "f999b859ad222ab1a94d676c1466be7c",
+        "sseAlgorithm": "AES256"
+      },
+      {
+        "key": "week1/dynamodb-eventlog-schema.json",
+        "sizeBytes": 1437,
+        "sha256": "52c70f72b4f52ac2862d48f3a8184ea431cf50fdf8ef779b2b10a6e6b245f427",
+        "sha256Matched": true,
+        "versionId": "ZORAsQqPXP84VGGhwdPdjklE69bhdK4K",
+        "etag": "e4623599609d0cb37aaa31faf2716de0",
+        "sseAlgorithm": "AES256"
+      }
+    ],
+    "totalVerifiedBytes": 3856
+  },
+  "cloudWatchLogs": {
+    "logGroupName": "/aws/cassandra-dynamodb/cassandra-dynamodb-lab",
+    "retentionInDays": 7,
+    "verificationStream": "week1-foundation-verification",
+    "roundtripVerified": true,
+    "sampleEventsRead": 1
+  },
+  "costExplorerCheck": {
+    "available": true,
+    "monthToDateAmount": "0",
+    "unit": "USD"
+  },
+  "checksSummary": {
+    "total": 16,
+    "passed": 16,
+    "failed": 0
+  }
+}

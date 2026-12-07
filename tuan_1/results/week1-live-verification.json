@@ -1,43 +1,50 @@
 ﻿{
     "schemaVersion":  1,
-    "verifiedAtUtc":  "2026-12-07T12:44:44.9398950Z",
+    "verifiedAtUtc":  "2026-12-07T13:21:30.8039912Z",
     "region":  "us-east-1",
     "account":  "263713650682",
     "principalArn":  "arn:aws:sts::263713650682:assumed-role/voclabs/user5661052=24110345@student.hcmute.edu.vn",
     "stackName":  "cassandra-dynamodb-week1",
     "stackId":  "arn:aws:cloudformation:us-east-1:263713650682:stack/cassandra-dynamodb-week1/d3cc9b70-f23b-11f1-9062-0affc1c08e6f",
-    "stackStatus":  "CREATE_COMPLETE",
+    "stackStatus":  "UPDATE_COMPLETE",
+    "tags":  {
+                 "Course":  "CloudComputing",
+                 "Environment":  "lab",
+                 "ManagedBy":  "CloudFormation",
+                 "Owner":  "24110345-24110348",
+                 "Project":  "cassandra-dynamodb-lab"
+             },
     "outputs":  {
-                    "S3GatewayEndpointId":  "vpce-0539a85af3fbccb7a",
-                    "PublicSubnetIds":  "subnet-075a398a651817ae8,subnet-0742aa160cd819ebc,subnet-0078f0e6acb111a18",
-                    "LabRoleName":  "LabRole",
                     "ApplicationSecurityGroupId":  "sg-04925539a7da21b24",
-                    "VpcId":  "vpc-0e07c466dca9165bd",
-                    "EvidenceBucketName":  "cassandra-dynamodb-lab-263713650682-us-east-1-evidence",
                     "CassandraSecurityGroupId":  "sg-016c740b1b99c1cf3",
+                    "EvidenceBucketName":  "cassandra-dynamodb-lab-263713650682-us-east-1-evidence",
                     "LabInstanceProfileName":  "LabInstanceProfile",
-                    "LogGroupName":  "/aws/cassandra-dynamodb/cassandra-dynamodb-lab"
+                    "LabRoleName":  "LabRole",
+                    "LogGroupName":  "/aws/cassandra-dynamodb/cassandra-dynamodb-lab",
+                    "PublicSubnetIds":  "subnet-075a398a651817ae8,subnet-0742aa160cd819ebc,subnet-0078f0e6acb111a18",
+                    "S3GatewayEndpointId":  "vpce-0539a85af3fbccb7a",
+                    "VpcId":  "vpc-0e07c466dca9165bd"
                 },
     "checks":  [
                    {
                        "name":  "Stack state",
                        "passed":  true,
-                       "details":  "CREATE_COMPLETE"
+                       "details":  "UPDATE_COMPLETE"
                    },
                    {
                        "name":  "VPC tag",
                        "passed":  true,
-                       "details":  "Project=cassandra-dynamodb-lab"
+                       "details":  "Project=cassandra-dynamodb-lab, Owner=24110345-24110348"
                    },
                    {
                        "name":  "Three subnets",
                        "passed":  true,
-                       "details":  "3 subnets"
+                       "details":  "3 subnets (10.20.20.0/24, 10.20.30.0/24, 10.20.10.0/24)"
                    },
                    {
                        "name":  "Three availability zones",
                        "passed":  true,
-                       "details":  "us-east-1b, us-east-1c, us-east-1a"
+                       "details":  "us-east-1a, us-east-1b, us-east-1c"
                    },
                    {
                        "name":  "CQL restricted to application group",
@@ -45,9 +52,14 @@
                        "details":  "sg-04925539a7da21b24"
                    },
                    {
+                       "name":  "Internode restricted to Cassandra group",
+                       "passed":  true,
+                       "details":  "sg-016c740b1b99c1cf3"
+                   },
+                   {
                        "name":  "No public inbound rule",
                        "passed":  true,
-                       "details":  "no 0.0.0.0/0 ingress"
+                       "details":  "no 0.0.0.0/0 ingress on any security group"
                    },
                    {
                        "name":  "S3 encryption",
@@ -62,12 +74,17 @@
                    {
                        "name":  "S3 public access block",
                        "passed":  true,
-                       "details":  "all four controls enabled"
+                       "details":  "BPA=4/4 enabled, IsPublic=False, Ownership=BucketOwnerEnforced"
                    },
                    {
                        "name":  "S3 gateway endpoint",
                        "passed":  true,
                        "details":  "State=available"
+                   },
+                   {
+                       "name":  "CloudWatch log group retention",
+                       "passed":  true,
+                       "details":  "LogGroup=/aws/cassandra-dynamodb/cassandra-dynamodb-lab, RetentionInDays=7"
                    },
                    {
                        "name":  "LabRole exists",
@@ -84,7 +101,7 @@
                       {
                           "logicalId":  "ApplicationSecurityGroup",
                           "type":  "AWS::EC2::SecurityGroup",
-                          "status":  "CREATE_COMPLETE",
+                          "status":  "UPDATE_COMPLETE",
                           "physicalId":  "sg-04925539a7da21b24"
                       },
                       {
@@ -102,7 +119,7 @@
                       {
                           "logicalId":  "CassandraSecurityGroup",
                           "type":  "AWS::EC2::SecurityGroup",
-                          "status":  "CREATE_COMPLETE",
+                          "status":  "UPDATE_COMPLETE",
                           "physicalId":  "sg-016c740b1b99c1cf3"
                       },
                       {
@@ -114,7 +131,7 @@
                       {
                           "logicalId":  "EvidenceBucket",
                           "type":  "AWS::S3::Bucket",
-                          "status":  "CREATE_COMPLETE",
+                          "status":  "UPDATE_COMPLETE",
                           "physicalId":  "cassandra-dynamodb-lab-263713650682-us-east-1-evidence"
                       },
                       {
@@ -126,7 +143,7 @@
                       {
                           "logicalId":  "InternetGateway",
                           "type":  "AWS::EC2::InternetGateway",
-                          "status":  "CREATE_COMPLETE",
+                          "status":  "UPDATE_COMPLETE",
                           "physicalId":  "igw-01153a43a8855cc21"
                       },
                       {
@@ -138,37 +155,37 @@
                       {
                           "logicalId":  "ProjectLogGroup",
                           "type":  "AWS::Logs::LogGroup",
-                          "status":  "CREATE_COMPLETE",
+                          "status":  "UPDATE_COMPLETE",
                           "physicalId":  "/aws/cassandra-dynamodb/cassandra-dynamodb-lab"
                       },
                       {
                           "logicalId":  "ProjectVpc",
                           "type":  "AWS::EC2::VPC",
-                          "status":  "CREATE_COMPLETE",
+                          "status":  "UPDATE_COMPLETE",
                           "physicalId":  "vpc-0e07c466dca9165bd"
                       },
                       {
                           "logicalId":  "PublicRouteTable",
                           "type":  "AWS::EC2::RouteTable",
-                          "status":  "CREATE_COMPLETE",
+                          "status":  "UPDATE_COMPLETE",
                           "physicalId":  "rtb-057d626f5b0666233"
                       },
                       {
                           "logicalId":  "PublicSubnetA",
                           "type":  "AWS::EC2::Subnet",
-                          "status":  "CREATE_COMPLETE",
+                          "status":  "UPDATE_COMPLETE",
                           "physicalId":  "subnet-075a398a651817ae8"
                       },
                       {
                           "logicalId":  "PublicSubnetB",
                           "type":  "AWS::EC2::Subnet",
-                          "status":  "CREATE_COMPLETE",
+                          "status":  "UPDATE_COMPLETE",
                           "physicalId":  "subnet-0742aa160cd819ebc"
                       },
                       {
                           "logicalId":  "PublicSubnetC",
                           "type":  "AWS::EC2::Subnet",
-                          "status":  "CREATE_COMPLETE",
+                          "status":  "UPDATE_COMPLETE",
                           "physicalId":  "subnet-0078f0e6acb111a18"
                       },
                       {
@@ -192,13 +209,13 @@
                       {
                           "logicalId":  "S3GatewayEndpoint",
                           "type":  "AWS::EC2::VPCEndpoint",
-                          "status":  "CREATE_COMPLETE",
+                          "status":  "UPDATE_COMPLETE",
                           "physicalId":  "vpce-0539a85af3fbccb7a"
                       }
                   ],
     "summary":  {
-                    "total":  12,
-                    "passed":  12,
+                    "total":  14,
+                    "passed":  14,
                     "failed":  0
                 }
 }

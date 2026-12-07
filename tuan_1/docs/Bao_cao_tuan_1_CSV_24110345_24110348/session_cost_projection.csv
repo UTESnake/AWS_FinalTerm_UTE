@@ -1,0 +1,8 @@
+scenario_id,scenario_label,active_compute_hours,ebs_retained_days,ec2_compute_usd,ebs_gp3_98gib_usd,dynamodb_on_demand_usd,s3_and_cw_usd,total_estimated_usd,operational_policy
+SCEN-W1,"Tuần 1 Foundation thực tế (VPC + S3 + CW, 0 EC2)",0,0,0.00,0.00,0.00,0.01,0.01,"Chỉ dựng VPC, SG, S3 Gateway Endpoint, S3 bucket (3 tệp) và Log Group 7 ngày"
+SCEN-2H,1 phiên Lab ngắn 2 giờ (Terminate xóa EBS cuối phiên),2,0.08,0.58,0.02,0.15,0.02,0.77,Chạy 4 EC2 trong 2h + 100k ghi/đọc DynamoDB rồi Terminate stack compute
+SCEN-4H,1 phiên Benchmark 4 giờ (Terminate xóa EBS cuối phiên),4,0.17,1.16,0.04,0.30,0.03,1.53,Đủ warm-up + 3 lượt lặp ma trận CL và đối chứng DynamoDB trong 1 buổi
+SCEN-16H-TERM,"Lộ trình chuẩn Tuần 2–4: 16 giờ chạy, Terminate sau mỗi phiên",16,0.67,4.66,0.17,1.50,0.15,6.48,Tái tạo cụm bằng IaC/UserData; bảo toàn >85% ngân sách Learner Lab $50
+SCEN-16H-STOP,"Lộ trình Tuần 2–4: 16 giờ chạy, chỉ Stop EC2 (giữ 98 GiB EBS 21 ngày)",16,21,4.66,5.49,1.50,0.15,11.80,Stop EC2 cắt phí vCPU nhưng 98 GiB EBS vẫn tính $7.84/tháng theo tỷ lệ ngày
+SCEN-DDB-ONLY,Riêng nhánh DynamoDB On-Demand (2 triệu ghi 1KB + 2 triệu đọc 4KB),0,0,0.00,0.00,3.00,0.05,3.05,Serverless 0 phí nhàn rỗi; trả đúng theo số WRU ($2.50) + RRU ($0.50)
+SCEN-24X7-RISK,Rủi ro quên tắt 4 EC2 liên tục 30 ngày (720 giờ + 98 GiB EBS),720,30,209.66,7.84,1.50,0.50,219.50,Vượt >4x ngân sách Learner Lab ($50) -> chứng minh bắt buộc Stop/Terminate sau mỗi phiên

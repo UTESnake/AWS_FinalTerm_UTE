@@ -1,0 +1,13 @@
+resource_scope,logical_id,physical_id,name_tag,project_tag,owner_tag,environment_tag,course_tag,managed_by_tag,compliant
+CloudFormationStack,cassandra-dynamodb-week1,cassandra-dynamodb-week1,(stack-level),cassandra-dynamodb-lab,24110345-24110348,lab,CloudComputing,CloudFormation,PASS
+AWS::EC2::SecurityGroup,ApplicationSecurityGroup,sg-04925539a7da21b24,cassandra-dynamodb-lab-application-sg,cassandra-dynamodb-lab,24110345-24110348,lab,CloudComputing,CloudFormation,PASS
+AWS::EC2::SecurityGroup,CassandraSecurityGroup,sg-016c740b1b99c1cf3,cassandra-dynamodb-lab-cassandra-sg,cassandra-dynamodb-lab,24110345-24110348,lab,CloudComputing,CloudFormation,PASS
+AWS::S3::Bucket,EvidenceBucket,cassandra-dynamodb-lab-263713650682-us-east-1-evidence,cassandra-dynamodb-lab-evidence,cassandra-dynamodb-lab,24110345-24110348,lab,CloudComputing,CloudFormation,PASS
+AWS::EC2::InternetGateway,InternetGateway,igw-01153a43a8855cc21,cassandra-dynamodb-lab-igw,cassandra-dynamodb-lab,24110345-24110348,lab,CloudComputing,CloudFormation,PASS
+AWS::Logs::LogGroup,ProjectLogGroup,/aws/cassandra-dynamodb/cassandra-dynamodb-lab,cassandra-dynamodb-lab-logs,cassandra-dynamodb-lab,24110345-24110348,lab,CloudComputing,CloudFormation,PASS
+AWS::EC2::VPC,ProjectVpc,vpc-0e07c466dca9165bd,cassandra-dynamodb-lab-vpc,cassandra-dynamodb-lab,24110345-24110348,lab,CloudComputing,CloudFormation,PASS
+AWS::EC2::RouteTable,PublicRouteTable,rtb-057d626f5b0666233,cassandra-dynamodb-lab-public-rt,cassandra-dynamodb-lab,24110345-24110348,lab,CloudComputing,CloudFormation,PASS
+AWS::EC2::Subnet,PublicSubnetA,subnet-075a398a651817ae8,cassandra-dynamodb-lab-public-a,cassandra-dynamodb-lab,24110345-24110348,lab,CloudComputing,CloudFormation,PASS
+AWS::EC2::Subnet,PublicSubnetB,subnet-0742aa160cd819ebc,cassandra-dynamodb-lab-public-b,cassandra-dynamodb-lab,24110345-24110348,lab,CloudComputing,CloudFormation,PASS
+AWS::EC2::Subnet,PublicSubnetC,subnet-0078f0e6acb111a18,cassandra-dynamodb-lab-public-c,cassandra-dynamodb-lab,24110345-24110348,lab,CloudComputing,CloudFormation,PASS
+AWS::EC2::VPCEndpoint,S3GatewayEndpoint,vpce-0539a85af3fbccb7a,cassandra-dynamodb-lab-s3-endpoint,cassandra-dynamodb-lab,24110345-24110348,lab,CloudComputing,CloudFormation,PASS
