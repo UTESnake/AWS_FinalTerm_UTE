@@ -90,7 +90,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tuan_1\scripts\cleanup.ps1
 
 ## Các tài liệu báo cáo và nộp bài
 
-[Báo cáo chi tiết 5 chương trên GitHub](docs/FINAL_REPORT.md) · [Báo cáo tổng hợp đồ án](../BAO_CAO.md) · [Danh mục CSV & SHA-256](../docs/csv_catalog.csv) · [Nội dung nộp LMS](docs/SUBMISSION.md)
+[Báo cáo chi tiết 5 chương trên GitHub](docs/FINAL_REPORT.md) · [Báo cáo tổng hợp đồ án](../BAO_CAO.md) · [Danh mục CSV & SHA-256](../docs/csv_catalog.csv) · [Danh mục minh chứng](../docs/EVIDENCE_INDEX.md)
 
 ## Liên kết minh chứng để sao chép
 

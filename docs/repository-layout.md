@@ -44,7 +44,6 @@ AWS_FinalTerm_UTE/
     │   ├── FINAL_REPORT.md            Báo cáo học thuật 5 chương chi tiết của Tuần 1 trên GitHub
     │   ├── PHAN_CONG.md               Bảng phân công trách nhiệm chuyên môn giữa hai thành viên
     │   ├── WORKLOG.md                 Nhật ký đầu việc W1-01..W1-07 gắn trực tiếp với từng sản phẩm
-    │   ├── SUBMISSION.md              Văn bản tóm tắt kèm URL đầy đủ để nộp lên hệ thống LMS
     │   └── Bao_cao_tuan_1_CSV_24110345_24110348/   (6 bảng CSV + README.txt)
     └── results/
         ├── README.md                  Giải thích ý nghĩa từng tệp kết quả và cách kiểm tra không lộ secret

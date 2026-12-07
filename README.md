@@ -29,9 +29,9 @@
 | Kiểm toán 6 thẻ Tag nhóm | **12/12 phạm vi** (Stack + 11 tài nguyên hỗ trợ tag) mang đồng nhất `Project`, `Owner=24110345-24110348`, `Environment`, `Course`, `ManagedBy`, `Name` | [CSV kiểm toán Tag](tuan_1/docs/Bao_cao_tuan_1_CSV_24110345_24110348/tag_compliance_audit.csv) · [Ma trận Tag PNG](tuan_1/results/charts/05_tag_compliance_matrix.png) |
 | Ngân sách Quota & Mô hình dữ liệu | Khóa thiết kế **8/8 vCPU (100%)**, **98/100 GiB EBS gp3 (98%)**; đóng băng lược đồ CQL `RF=3` (`TWCS`) và bảng DynamoDB `pk`/`sk` không dùng `Scan` | [cassandra-schema.cql](tuan_1/infrastructure/cassandra-schema.cql) · [dynamodb-eventlog-schema.json](tuan_1/infrastructure/dynamodb-eventlog-schema.json) |
 | Chi phí FinOps & Cuối phiên | Tuần 1 giữ **`0` máy EC2**, AWS Cost Explorer xác nhận **`0,00 USD`**; mô hình hóa chi phí phiên Lab và có script `cleanup.ps1` yêu cầu cờ xác nhận | [CSV chi phí phiên](tuan_1/docs/Bao_cao_tuan_1_CSV_24110345_24110348/session_cost_projection.csv) · [cleanup.ps1](tuan_1/scripts/cleanup.ps1) |
-| Hồ sơ bàn giao & Giờ công | Báo cáo học thuật 5 chương trên GitHub, 6 CSV có SHA-256, 6 biểu đồ PNG, công bố AI và **18,5 giờ công đã xác nhận** | [Nội dung nộp Tuần 1](tuan_1/docs/SUBMISSION.md) · [Worklog](docs/WORKLOG.md) |
+| Hồ sơ bàn giao & Giờ công | Báo cáo học thuật 5 chương trên GitHub, 6 CSV có SHA-256, 6 biểu đồ PNG, công bố AI và **18,5 giờ công đã xác nhận** | [Báo cáo Tuần 1](tuan_1/docs/FINAL_REPORT.md) · [Worklog](docs/WORKLOG.md) |
 
-Ba điểm vào chính để đọc hồ sơ: **[Báo cáo tổng hợp đồ án](BAO_CAO.md)** · **[Báo cáo học thuật Tuần 1](tuan_1/docs/FINAL_REPORT.md)** · **[Nội dung nộp LMS](tuan_1/docs/SUBMISSION.md)**.
+Ba điểm vào chính để đọc hồ sơ: **[Báo cáo tổng hợp đồ án](BAO_CAO.md)** · **[Báo cáo học thuật Tuần 1](tuan_1/docs/FINAL_REPORT.md)** · **[Danh mục minh chứng](docs/EVIDENCE_INDEX.md)**.
 
 ## Điều hướng nhanh
 
@@ -39,7 +39,6 @@ Ba điểm vào chính để đọc hồ sơ: **[Báo cáo tổng hợp đồ á
 | --- | --- |
 | Tổng hợp toàn đồ án | [Mục tiêu, kiến trúc 3 AZ, kết quả kiểm chứng và lộ trình 4 tuần](BAO_CAO.md) |
 | Danh mục minh chứng trực tiếp | [Đầy đủ địa chỉ URL GitHub cho báo cáo, CSV, biểu đồ, IaC và JSON](docs/EVIDENCE_INDEX.md) |
-| Nội dung nộp bài Tuần 1 | [Văn bản tóm tắt kèm liên kết đầy đủ để sao chép vào hệ thống LMS](tuan_1/docs/SUBMISSION.md) |
 | Hồ sơ báo cáo Tuần 1 | [Trang Tuần 1](tuan_1/README.md) · [Báo cáo học thuật 5 chương (Markdown)](tuan_1/docs/FINAL_REPORT.md) · [Báo cáo tổng hợp (BAO_CAO.md)](BAO_CAO.md) |
 | Bộ CSV và Biểu đồ Tuần 1 | [Sáu tệp CSV kiểm chứng & phân tích](tuan_1/docs/Bao_cao_tuan_1_CSV_24110345_24110348/) · [Sáu biểu đồ PNG và manifest](tuan_1/results/charts/) · [Danh mục CSV & SHA-256](docs/csv_catalog.csv) |
 | Minh chứng AWS trực tiếp | [Tóm tắt triển khai](tuan_1/results/DEPLOYMENT.md) · [14/14 CLI checks JSON](tuan_1/results/week1-live-verification.json) · [16/16 E2E S3/CW JSON](tuan_1/results/week1-s3-cw-evidence.json) |
@@ -259,7 +258,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tuan_1\scripts\cleanup.ps1
 - [Báo cáo tổng hợp tiến độ đồ án](BAO_CAO.md)
 - [Trang hồ sơ và kết quả Tuần 1](tuan_1/README.md)
 - [Báo cáo học thuật 5 chương Tuần 1 (Markdown)](tuan_1/docs/FINAL_REPORT.md)
-- [Nội dung nộp Tuần 1 có địa chỉ liên kết đầy đủ](tuan_1/docs/SUBMISSION.md)
 - [Danh mục minh chứng trực tiếp trên GitHub](docs/EVIDENCE_INDEX.md)
 - [Kiến trúc hệ thống và thiết kế mạng 3 AZ](docs/architecture.md)
 - [Mô hình dữ liệu theo truy vấn và phương pháp thực nghiệm định lý CAP](docs/data-modeling-and-cap.md)

@@ -8,7 +8,7 @@
 Danh mục này kết nối báo cáo với mã hạ tầng CloudFormation, kết quả kiểm chứng trực tiếp trên AWS, các bảng dữ liệu CSV kèm mã băm `SHA-256`, sơ đồ kiến trúc, biểu đồ phân tích và nhật ký giờ công. Mọi liên kết đều ở dạng URL đầy đủ để giảng viên thuận tiện bấm mở hoặc sao chép.
 
 - **Báo cáo tổng hợp tiến độ đồ án:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/BAO_CAO.md](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/BAO_CAO.md).
-- **Nội dung nộp Tuần 1 có liên kết đầy đủ:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_1/docs/SUBMISSION.md](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_1/docs/SUBMISSION.md).
+- **Báo cáo học thuật Tuần 1 (5 chương):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_1/docs/FINAL_REPORT.md](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_1/docs/FINAL_REPORT.md).
 
 ## 1. Tổng hợp các bộ dữ liệu và hồ sơ đã kiểm chứng
 

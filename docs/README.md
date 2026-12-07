@@ -21,4 +21,4 @@
 
 - [Trang tổng quan Tuần 1](../tuan_1/README.md) · [Báo cáo chi tiết 5 chương (Markdown)](../tuan_1/docs/FINAL_REPORT.md) · [Báo cáo tổng hợp đồ án](../BAO_CAO.md)
 - [Thư mục 6 bảng dữ liệu CSV Tuần 1](../tuan_1/docs/Bao_cao_tuan_1_CSV_24110345_24110348/) · [Sáu biểu đồ PNG và manifest nguồn](../tuan_1/results/charts/)
-- [Nội dung tóm tắt nộp LMS có liên kết đầy đủ](../tuan_1/docs/SUBMISSION.md) · [Phân công Tuần 1](../tuan_1/docs/PHAN_CONG.md) · [Nhật ký Tuần 1](../tuan_1/docs/WORKLOG.md)
+- [Phân công Tuần 1](../tuan_1/docs/PHAN_CONG.md) · [Nhật ký Tuần 1](../tuan_1/docs/WORKLOG.md)
