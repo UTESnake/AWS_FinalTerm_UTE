@@ -1,20 +1,40 @@
-# Local credentials and secrets
+# Local credentials and secrets (CRITICAL)
 .env
 .env.*
+*.env
 .aws/
 credentials
+credentials.ini
+token_*.txt
 *.pem
 *.key
 
-# Generated local files
+# Office documents (reports are maintained directly in GitHub Markdown)
+*.doc
+*.docx
+*.pdf
+*.xlsx
+~$*
+
+# Python & virtual environments
 __pycache__/
 *.py[cod]
+*$py.class
 .pytest_cache/
+venv/
+.venv/
+
+# IaC local state
 .terraform/
 *.tfstate*
 cdk.out/
 
+# Scratch / ad-hoc local output
+/output/
+*.tmp
+
 # Editor and operating-system files
+.vscode/
 .idea/
 .DS_Store
 Thumbs.db

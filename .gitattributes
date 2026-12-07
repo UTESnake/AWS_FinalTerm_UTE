@@ -1,0 +1,7 @@
+# Preserve exact bytes and SHA-256 digests across Windows and Linux CI
+*.csv -text whitespace=cr-at-eol
+tuan_1/results/** -text whitespace=cr-at-eol
+*.docx binary
+*.pdf binary
+*.xlsx binary
+*.png binary
