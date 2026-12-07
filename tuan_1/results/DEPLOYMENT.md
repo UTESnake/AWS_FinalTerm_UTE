@@ -18,6 +18,6 @@ Stack CloudFormation `cassandra-dynamodb-week1` đã được triển khai và c
 | **IAM Learner Lab** | `LabInstanceProfile` liên kết đúng `LabRole` (`0` IAM user/role mới được tạo) |
 | **Chi phí & Compute Tuần 1** | **`0` máy EC2**, AWS Cost Explorer ghi nhận **`0,00 USD`** |
 
-![Bản chụp minh chứng thực thi CLI trực tiếp trên AWS](charts/06_cli_live_evidence_snapshot.png)
+![Ảnh chụp màn hình AWS Console thực tế tại Amazon S3](charts/06_aws_console_s3_evidence.png)
 
 Toàn bộ tệp JSON và CSV kết quả đã được kiểm toán tự động để bảo đảm **không chứa** `aws_access_key_id`, `aws_secret_access_key` hay `aws_session_token`.

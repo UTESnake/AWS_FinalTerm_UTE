@@ -190,9 +190,9 @@ Một sai lầm phổ biến khi dựng cụm Cassandra trên môi trường th�
 
 Tại mốc kiểm chứng trực tiếp ngày **07/12/2026 (`13:26:07 UTC`, tức `20:26:07 giờ Việt Nam`)** trên tài khoản AWS Academy Learner Lab **`263713650682`** (phiên `voclabs/user5661052=24110345@student.hcmute.edu.vn`), stack CloudFormation `cassandra-dynamodb-week1` đã hội tụ hoàn tất ở trạng thái **`UPDATE_COMPLETE`** với đủ **19/19 tài nguyên**.
 
-![Bản chụp minh chứng thực thi CLI trực tiếp trên AWS](../results/charts/06_cli_live_evidence_snapshot.png)
+![Ảnh chụp màn hình AWS Console thực tế tại Amazon S3](../results/charts/06_aws_console_s3_evidence.png)
 
-Hình 4.1. Bản ghi kết quả kiểm chứng AWS CLI & Boto3 trực tiếp hiển thị Account ID `263713650682`, Region `us-east-1`, thời gian và mã băm SHA-256 của các đối tượng trên S3
+Hình 4.1. Ảnh chụp màn hình AWS Management Console thực tế hiển thị Account ID `2637-1365-0682`, Region `us-east-1`, principal `voclabs/user5661052=24110345@student.hcmute.edu...` và bucket `cassandra-dynamodb-lab-263713650682-us-east-1-evidence` tạo lúc `December 7, 2026, 19:43:51 (UTC+07:00)`
 
 Bảng 4.1. Danh mục tài nguyên thực tế đã khởi tạo của stack `cassandra-dynamodb-week1` (trích xuất từ `cfn_stack_resources.csv`)
 

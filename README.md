@@ -130,9 +130,9 @@ Khi dừng 1 node Cassandra ở Tuần 4 (`2/3` bản sao còn sống): `CL = ON
 
 Đợt triển khai và kiểm chứng ngày **07/12/2026 (`13:26:07 UTC` / `20:26:07 giờ Việt Nam`)** xác nhận toàn bộ **19/19 tài nguyên CloudFormation** hội tụ ở trạng thái `UPDATE_COMPLETE`, vượt qua **14/14 kiểm tra CLI** (`verify.ps1`) và **16/16 kiểm tra đầu-cuối Boto3** (`collect_week1_evidence.py`).
 
-![Bản chụp minh chứng thực thi CLI trực tiếp trên AWS](tuan_1/results/charts/06_cli_live_evidence_snapshot.png)
+![Ảnh chụp màn hình AWS Console thực tế tại Amazon S3](tuan_1/results/charts/06_aws_console_s3_evidence.png)
 
-*Hình 3. Bản ghi xác thực trực tiếp từ AWS CLI & Boto3 hiển thị rõ Account ID `263713650682`, Region `us-east-1`, mốc thời gian UTC/VN, định danh VPC/Subnets/SG và kết quả đối chiếu mã băm SHA-256 trên S3. Nguồn: [week1-live-verification.json](tuan_1/results/week1-live-verification.json) và [week1-s3-cw-evidence.json](tuan_1/results/week1-s3-cw-evidence.json).*
+*Hình 3. Ảnh chụp màn hình AWS Management Console thực tế hiển thị Account ID `2637-1365-0682`, Region `us-east-1`, principal `voclabs/user5661052=24110345@student.hcmute.edu...` và bucket `cassandra-dynamodb-lab-263713650682-us-east-1-evidence` (tạo lúc `December 7, 2026, 19:43:51 UTC+07:00`). Đối chiếu JSON: [week1-live-verification.json](tuan_1/results/week1-live-verification.json) và [week1-s3-cw-evidence.json](tuan_1/results/week1-s3-cw-evidence.json).*
 
 ### Cơ cấu 19 tài nguyên CloudFormation và kiểm chứng lưu trữ S3 SHA-256
 

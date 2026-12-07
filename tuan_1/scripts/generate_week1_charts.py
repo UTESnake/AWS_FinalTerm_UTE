@@ -647,14 +647,22 @@ def main() -> None:
     ver_json = json.loads((RESULTS_DIR / "week1-live-verification.json").read_text(encoding="utf-8-sig"))
     s3_cw_json = json.loads((RESULTS_DIR / "week1-s3-cw-evidence.json").read_text(encoding="utf-8"))
 
+    console_shot = CHARTS_DIR / "06_aws_console_s3_evidence.png"
     manifest_entries = [
         chart_01_quota(quota_rows),
         chart_02_cfn_and_checks(cfn_rows, check_rows),
         chart_03_quorum(quorum_rows),
         chart_04_cost(cost_rows),
         chart_05_tags_and_security(tag_rows),
-        chart_06_cli_snapshot(ver_json, s3_cw_json),
     ]
+    if console_shot.exists():
+        manifest_entries.append({
+            "chart": console_shot.name,
+            "source_type": "real_aws_console_screenshot",
+            "account": s3_cw_json["account"],
+            "region": s3_cw_json["region"],
+            "bucket": s3_cw_json["s3EvidenceBucket"]["bucketName"],
+        })
     for entry in manifest_entries:
         chart_path = CHARTS_DIR / entry["chart"]
         entry["sha256"] = sha256_file(chart_path)

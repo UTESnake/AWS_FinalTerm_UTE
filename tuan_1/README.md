@@ -33,7 +33,7 @@ Mốc kiểm chứng trực tiếp `2026-12-07T13:26:07Z` (`20:26:07 UTC+7`) tr�
 | **CloudWatch Log Group** | `/aws/cassandra-dynamodb/cassandra-dynamodb-lab` | `RetentionInDays=7`; đã ghi và đọc lại thành công log stream `week1-foundation-verification` |
 | **IAM & Chi phí Tuần 1** | `LabRole` gắn trong `LabInstanceProfile` | `0` IAM mới; `0` máy EC2 đang chạy; **AWS Cost Explorer = `0,00 USD`** |
 
-![Bản chụp minh chứng thực thi CLI trực tiếp trên AWS](results/charts/06_cli_live_evidence_snapshot.png)
+![Ảnh chụp màn hình AWS Console thực tế tại Amazon S3](results/charts/06_aws_console_s3_evidence.png)
 
 ![Cơ cấu 19 tài nguyên CloudFormation và độ trễ 16 phép kiểm chứng API](results/charts/02_cfn_provisioning_and_checks.png)
 

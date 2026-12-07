@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "architecturePngSha256": "6702d27ec695ff638772b9ba76435e2ee2099fa6c27c1c87cbe4e7bb579013b3",
-  "architectureSvgSha256": "1c184fbbd222248cebef5abed596ce7c6b2b1e23f89f4342010dadcc94dfdb2f",
+  "architectureSvgSha256": "a596166d008dcb4e30493f9f5f0124abe00ca6ba386aa48c7d251c9cd22a0826",
   "sourceCsvDirectory": "tuan_1/docs/Bao_cao_tuan_1_CSV_24110345_24110348",
   "charts": [
     {
@@ -43,12 +43,13 @@
       "size_bytes": 276067
     },
     {
-      "chart": "06_cli_live_evidence_snapshot.png",
-      "source_csv": "live_security_and_network_checks.csv",
+      "chart": "06_aws_console_s3_evidence.png",
+      "source_type": "real_aws_console_screenshot",
       "account": "263713650682",
-      "verified_at_utc": "2026-12-07T13:26:07Z",
-      "sha256": "033493382e5b5b95908a9df9180a4f9879fdb94b25208a858b86d1d642ee7e3f",
-      "size_bytes": 217705
+      "region": "us-east-1",
+      "bucket": "cassandra-dynamodb-lab-263713650682-us-east-1-evidence",
+      "sha256": "63be28bb0d8e9721b0196c0cc7db6375533052cf1757076447521e61a27a7637",
+      "size_bytes": 123614
     }
   ]
 }
