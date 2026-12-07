@@ -106,4 +106,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tuan_1\scripts\cleanup.ps1
 
 - **Nhật ký và phân công Tuần 1 (18,5 giờ):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_1/docs/WORKLOG.md](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_1/docs/WORKLOG.md).
 
+- **Commit `e81b8e8`:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/e81b8e8488a4fcb6744106fb2835dfca6dd51344](https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/e81b8e8488a4fcb6744106fb2835dfca6dd51344) — `feat(database): add query-driven cassandra and dynamodb schemas`
+
+- **Commit `fa6cc2e`:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/fa6cc2ea8e5c3fef24bb97198b325f744b1a9c7b](https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/fa6cc2ea8e5c3fef24bb97198b325f744b1a9c7b) — `feat(aws): update week 1 stack for team tags and live verification`
+
+- **Commit `8eab823`:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/8eab823a468797a7fd700293439ba40f48cb4c27](https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/8eab823a468797a7fd700293439ba40f48cb4c27) — `docs: rewrite readme, week 1 report, and team evidence catalog`
+
 Danh mục tổng hợp toàn bộ đường dẫn minh chứng của dự án: [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/docs/EVIDENCE_INDEX.md](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/docs/EVIDENCE_INDEX.md).

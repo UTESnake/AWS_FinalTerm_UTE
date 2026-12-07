@@ -26,3 +26,6 @@ Về triển khai thực tế trên AWS Academy Learner Lab (`Account 2637136506
 - **Sáu biểu đồ phân tích và bản chụp CLI xác thực (Account/Region/Time):** https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_1/results/charts
 - **Minh chứng JSON đọc trực tiếp từ AWS (`week1-live-verification.json` & `week1-s3-cw-evidence.json`):** https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_1/results
 - **Nhật ký công việc, phân công nhóm (18,5 giờ) và công bố AI:** https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_1/docs/WORKLOG.md
+- **Commit `e81b8e8`:** https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/e81b8e8488a4fcb6744106fb2835dfca6dd51344 — `feat(database): add query-driven cassandra and dynamodb schemas`
+- **Commit `fa6cc2e`:** https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/fa6cc2ea8e5c3fef24bb97198b325f744b1a9c7b — `feat(aws): update week 1 stack for team tags and live verification`
+- **Commit `8eab823`:** https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/8eab823a468797a7fd700293439ba40f48cb4c27 — `docs: rewrite readme, week 1 report, and team evidence catalog`

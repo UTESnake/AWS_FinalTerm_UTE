@@ -42,6 +42,18 @@ Danh mục này kết nối báo cáo với mã hạ tầng CloudFormation, kế
 
 - **Bộ script triển khai, kiểm chứng, thu thập bằng chứng và kiểm toán tự động:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_1/scripts](https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_1/scripts).
 
+- **Commit `207e922`:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/207e922b92f70c3cfa4b077c89ba35fd1e10c25c](https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/207e922b92f70c3cfa4b077c89ba35fd1e10c25c) — `feat(aws): add week 1 foundation and architecture`
+
+- **Commit `e81b8e8`:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/e81b8e8488a4fcb6744106fb2835dfca6dd51344](https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/e81b8e8488a4fcb6744106fb2835dfca6dd51344) — `feat(database): add query-driven cassandra and dynamodb schemas`
+
+- **Commit `fa6cc2e`:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/fa6cc2ea8e5c3fef24bb97198b325f744b1a9c7b](https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/fa6cc2ea8e5c3fef24bb97198b325f744b1a9c7b) — `feat(aws): update week 1 stack for team tags and live verification`
+
+- **Commit `779bd04`:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/779bd04e700f8cfdf0b6c40a34364111b1185b48](https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/779bd04e700f8cfdf0b6c40a34364111b1185b48) — `test(aws): add repository integrity auditor and week 1 unit tests`
+
+- **Commit `ae158ba`:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/ae158ba8fa52c96bb282fdb47135fb016c7abc66](https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/ae158ba8fa52c96bb282fdb47135fb016c7abc66) — `ci: add github actions workflow to verify repository and template`
+
+- **Commit `8eab823`:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/8eab823a468797a7fd700293439ba40f48cb4c27](https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/8eab823a468797a7fd700293439ba40f48cb4c27) — `docs: rewrite readme, week 1 report, and team evidence catalog`
+
 ## 3. Kiểm thử tự động và quy trình CI
 
 - **Danh mục CSV và mã băm SHA-256:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/docs/csv_catalog.csv](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/docs/csv_catalog.csv).

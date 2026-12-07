@@ -267,5 +267,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tuan_1\scripts\cleanup.ps1
 - [Hướng dẫn cài đặt, vận hành và quản lý phiên Learner Lab](docs/operation.md)
 - [Nhật ký công việc, phân công nhóm (18,5 giờ) và công bố AI](docs/WORKLOG.md)
 - [Danh mục CSV, số dòng và mã băm SHA-256](docs/csv_catalog.csv)
+- [Commit khởi tạo nền tảng Tuần 1 — 207e922](https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/207e922b92f70c3cfa4b077c89ba35fd1e10c25c) — `feat(aws): add week 1 foundation and architecture`
+- [Commit lược đồ Cassandra & DynamoDB — e81b8e8](https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/e81b8e8488a4fcb6744106fb2835dfca6dd51344) — `feat(database): add query-driven cassandra and dynamodb schemas`
+- [Commit cập nhật tag nhóm & kiểm chứng live AWS — fa6cc2e](https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/fa6cc2ea8e5c3fef24bb97198b325f744b1a9c7b) — `feat(aws): update week 1 stack for team tags and live verification`
+- [Commit bộ kiểm toán & unit test — 779bd04](https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/779bd04e700f8cfdf0b6c40a34364111b1185b48) — `test(aws): add repository integrity auditor and week 1 unit tests`
+- [Commit hoàn thiện hồ sơ & danh mục minh chứng — 8eab823](https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/8eab823a468797a7fd700293439ba40f48cb4c27) — `docs: rewrite readme, week 1 report, and team evidence catalog`
 
 Repository công khai: [UTESnake/AWS_FinalTerm_UTE](https://github.com/UTESnake/AWS_FinalTerm_UTE).
