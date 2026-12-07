@@ -1,0 +1,24 @@
+# Tài liệu kỹ thuật dự án
+
+**Đề tài:** Cụm Apache Cassandra 3 node trên Amazon EC2 đối sánh với Amazon DynamoDB (*3-node Cassandra/ScyllaDB cluster on EC2 versus DynamoDB — Group: Databases*).  
+**Học phần:** Điện toán đám mây (Cloud Computing Đợt 2, HK1 năm học 2026–2027) · **GVHD:** ThS. Huỳnh Xuân Phụng.  
+**Sinh viên thực hiện:** Huỳnh Hồng Thủy (`24110345`) và Phạm Uyên Thư (`24110348`).
+
+## Danh mục tài liệu chung
+
+- [Báo cáo tổng hợp tiến độ đồ án](../BAO_CAO.md)
+- [Danh mục toàn bộ liên kết minh chứng trực tiếp trên GitHub](EVIDENCE_INDEX.md)
+- [Kiến trúc hệ thống, thiết kế mạng 3 AZ và ranh giới triển khai](architecture.md)
+- [Mô hình dữ liệu theo truy vấn (CQL vs PK/SK) và phương pháp thực nghiệm định lý CAP](data-modeling-and-cap.md)
+- [Hướng dẫn cài đặt, vận hành và quản lý vòng đời phiên AWS Learner Lab](operation.md)
+- [Hướng dẫn đọc mã nguồn và chuẩn bị bảo vệ vấn đáp](source-guide.md)
+- [Cấu trúc thư mục và sơ đồ tệp chuẩn của Repository](repository-layout.md)
+- [Nhật ký giờ công, phân công thành viên và công bố sử dụng AI](WORKLOG.md)
+- [Bảng giờ công chuẩn hóa toàn khóa](../worklog.csv)
+- [Danh mục CSV kèm số dòng, số cột và mã băm SHA-256](csv_catalog.csv)
+
+## Hồ sơ bàn giao Tuần 1
+
+- [Trang tổng quan Tuần 1](../tuan_1/README.md) · [Báo cáo chi tiết 5 chương (Markdown)](../tuan_1/docs/FINAL_REPORT.md) · [Báo cáo tổng hợp đồ án](../BAO_CAO.md)
+- [Thư mục 6 bảng dữ liệu CSV Tuần 1](../tuan_1/docs/Bao_cao_tuan_1_CSV_24110345_24110348/) · [Sáu biểu đồ PNG và manifest nguồn](../tuan_1/results/charts/)
+- [Nội dung tóm tắt nộp LMS có liên kết đầy đủ](../tuan_1/docs/SUBMISSION.md) · [Phân công Tuần 1](../tuan_1/docs/PHAN_CONG.md) · [Nhật ký Tuần 1](../tuan_1/docs/WORKLOG.md)
