@@ -1,0 +1,390 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Week 1 foundation for the three-node Cassandra versus DynamoDB project.
+  Creates a tagged VPC, three public subnets, security groups, an S3 evidence
+  bucket, an S3 gateway endpoint, and a CloudWatch log group. It intentionally
+  creates no EC2 instances and no IAM resources.
+
+Metadata:
+  AWS::CloudFormation::Interface:
+    ParameterGroups:
+      - Label:
+          default: Project metadata
+        Parameters:
+          - ProjectName
+          - Owner
+          - Environment
+      - Label:
+          default: Learner Lab managed IAM resources
+        Parameters:
+          - LabRoleName
+          - LabInstanceProfileName
+    ParameterLabels:
+      ProjectName:
+        default: Project tag and name prefix
+      Owner:
+        default: Owner tag (student ID)
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: cassandra-dynamodb-lab
+    AllowedPattern: '^[a-z][a-z0-9-]{2,31}$'
+    ConstraintDescription: Use 3-32 lowercase letters, digits, and hyphens.
+  Owner:
+    Type: String
+    Default: '24110345'
+    AllowedPattern: '^[A-Za-z0-9._@-]{2,64}$'
+  Environment:
+    Type: String
+    Default: lab
+    AllowedValues:
+      - lab
+      - dev
+  LabRoleName:
+    Type: String
+    Default: LabRole
+    Description: Existing Learner Lab role; the stack does not create or modify it.
+  LabInstanceProfileName:
+    Type: String
+    Default: LabInstanceProfile
+    Description: Existing profile to attach to EC2 instances in Week 2.
+
+Resources:
+  ProjectVpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.20.0.0/16
+      EnableDnsHostnames: true
+      EnableDnsSupport: true
+      InstanceTenancy: default
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-vpc'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Course
+          Value: CloudComputing
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  InternetGateway:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-igw'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Course
+          Value: CloudComputing
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  InternetGatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      InternetGatewayId: !Ref InternetGateway
+      VpcId: !Ref ProjectVpc
+
+  PublicRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref ProjectVpc
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-public-rt'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Course
+          Value: CloudComputing
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  DefaultInternetRoute:
+    Type: AWS::EC2::Route
+    DependsOn: InternetGatewayAttachment
+    Properties:
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref InternetGateway
+      RouteTableId: !Ref PublicRouteTable
+
+  PublicSubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      AvailabilityZone: !Select [0, !GetAZs '']
+      CidrBlock: 10.20.10.0/24
+      MapPublicIpOnLaunch: true
+      VpcId: !Ref ProjectVpc
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-public-a'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Course
+          Value: CloudComputing
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  PublicSubnetB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      AvailabilityZone: !Select [1, !GetAZs '']
+      CidrBlock: 10.20.20.0/24
+      MapPublicIpOnLaunch: true
+      VpcId: !Ref ProjectVpc
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-public-b'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Course
+          Value: CloudComputing
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  PublicSubnetC:
+    Type: AWS::EC2::Subnet
+    Properties:
+      AvailabilityZone: !Select [2, !GetAZs '']
+      CidrBlock: 10.20.30.0/24
+      MapPublicIpOnLaunch: true
+      VpcId: !Ref ProjectVpc
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-public-c'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Course
+          Value: CloudComputing
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  PublicSubnetRouteTableAssociationA:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref PublicRouteTable
+      SubnetId: !Ref PublicSubnetA
+
+  PublicSubnetRouteTableAssociationB:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref PublicRouteTable
+      SubnetId: !Ref PublicSubnetB
+
+  PublicSubnetRouteTableAssociationC:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref PublicRouteTable
+      SubnetId: !Ref PublicSubnetC
+
+  CassandraSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Cassandra internode traffic and CQL from the application tier only
+      VpcId: !Ref ProjectVpc
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-cassandra-sg'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Course
+          Value: CloudComputing
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  ApplicationSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Event writer and benchmark driver; no inbound access
+      VpcId: !Ref ProjectVpc
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-application-sg'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Course
+          Value: CloudComputing
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  CassandraInternodeIngress:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      Description: Cassandra storage and TLS internode traffic
+      FromPort: 7000
+      GroupId: !Ref CassandraSecurityGroup
+      IpProtocol: tcp
+      SourceSecurityGroupId: !Ref CassandraSecurityGroup
+      ToPort: 7001
+
+  CassandraCqlIngress:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      Description: Native CQL from the application and benchmark driver
+      FromPort: 9042
+      GroupId: !Ref CassandraSecurityGroup
+      IpProtocol: tcp
+      SourceSecurityGroupId: !Ref ApplicationSecurityGroup
+      ToPort: 9042
+
+  EvidenceBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      BucketName: !Sub '${ProjectName}-${AWS::AccountId}-${AWS::Region}-evidence'
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - Id: AbortIncompleteUploads
+            Status: Enabled
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 7
+          - Id: ExpireNoncurrentEvidence
+            Status: Enabled
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 30
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      VersioningConfiguration:
+        Status: Enabled
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-evidence'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Course
+          Value: CloudComputing
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  EvidenceBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref EvidenceBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - !GetAtt EvidenceBucket.Arn
+              - !Sub '${EvidenceBucket.Arn}/*'
+            Condition:
+              Bool:
+                aws:SecureTransport: false
+
+  S3GatewayEndpoint:
+    Type: AWS::EC2::VPCEndpoint
+    Properties:
+      RouteTableIds:
+        - !Ref PublicRouteTable
+      ServiceName: !Sub 'com.amazonaws.${AWS::Region}.s3'
+      VpcEndpointType: Gateway
+      VpcId: !Ref ProjectVpc
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-s3-endpoint'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Course
+          Value: CloudComputing
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  ProjectLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub '/aws/cassandra-dynamodb/${ProjectName}'
+      RetentionInDays: 7
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-logs'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Course
+          Value: CloudComputing
+        - Key: ManagedBy
+          Value: CloudFormation
+
+Outputs:
+  VpcId:
+    Description: Project VPC
+    Value: !Ref ProjectVpc
+  PublicSubnetIds:
+    Description: Three subnets planned for the Cassandra nodes and benchmark driver
+    Value: !Join [',', [!Ref PublicSubnetA, !Ref PublicSubnetB, !Ref PublicSubnetC]]
+  CassandraSecurityGroupId:
+    Value: !Ref CassandraSecurityGroup
+  ApplicationSecurityGroupId:
+    Value: !Ref ApplicationSecurityGroup
+  EvidenceBucketName:
+    Value: !Ref EvidenceBucket
+  LogGroupName:
+    Value: !Ref ProjectLogGroup
+  S3GatewayEndpointId:
+    Value: !Ref S3GatewayEndpoint
+  LabRoleName:
+    Description: Existing role checked by the deployment script; not created here
+    Value: !Ref LabRoleName
+  LabInstanceProfileName:
+    Description: Existing profile reserved for Week 2 EC2 instances
+    Value: !Ref LabInstanceProfileName

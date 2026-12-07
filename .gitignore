@@ -1,0 +1,20 @@
+# Local credentials and secrets
+.env
+.env.*
+.aws/
+credentials
+*.pem
+*.key
+
+# Generated local files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.terraform/
+*.tfstate*
+cdk.out/
+
+# Editor and operating-system files
+.idea/
+.DS_Store
+Thumbs.db
