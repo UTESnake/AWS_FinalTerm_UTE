@@ -6,7 +6,7 @@
 
 **Cập nhật ngày 13/12/2026 (Hoàn thành Tuần 2):** Đã triển khai cụm **Apache Cassandra `4.1.7` (`3 × t3.large`, `RF=3`) + `1 × t3.medium` Driver + bảng DynamoDB `cassandra-dynamodb-lab-events`** (`stack cassandra-dynamodb-week2`), đo đạc thực nghiệm **latency, throughput, `cassandra-stress` (`CL=QUORUM`, `1.891` write op/s, `2.363` read op/s)** và **test tắt 1 node (`2/3` nodes còn lại: `CL=ONE`/`QUORUM` giữ `100%` availability, `CL=ALL` giảm về `0%` `Unavailable`)**, đồng bộ bằng chứng lên S3 và **teardown hoàn toàn tài nguyên tính phí** (`0` EC2, `0` DynamoDB còn lại).
 
-## Phân tách Hồ sơ Báo cáo theo Tuần (Tuần 1 vs Tuần 2)
+## Phân tách Hồ sơ Báo cáo theo Tuần
 
 | Giai đoạn | Phạm vi trọng tâm | Báo cáo chính | Dữ liệu CSV & Biểu đồ | Hạ tầng IaC |
 | --- | --- | --- | --- | --- |
