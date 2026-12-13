@@ -25,5 +25,9 @@ jobs:
         run: python tuan_1/scripts/repository_audit.py --check
       - name: Run Week 1 IaC, security, quota and Quorum unit tests
         run: python -m unittest discover -s tuan_1/tests -v
-      - name: Lint Week 1 CloudFormation foundation template
-        run: cfn-lint --template tuan_1/infrastructure/week1-foundation.yaml --regions us-east-1
+      - name: Run Week 2 cluster IaC, benchmark CSV and CAP fault-tolerance unit tests
+        run: python -m unittest discover -s tuan_2/tests -v
+      - name: Lint Week 1 and Week 2 CloudFormation templates
+        run: |
+          cfn-lint --template tuan_1/infrastructure/week1-foundation.yaml --regions us-east-1
+          cfn-lint --template tuan_2/infrastructure/week2-cluster.yaml --regions us-east-1
