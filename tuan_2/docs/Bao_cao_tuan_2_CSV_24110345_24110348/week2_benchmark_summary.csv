@@ -1,0 +1,16 @@
+system,phase,operation,consistency_level,total_ops,success_ops,error_ops,availability_pct,wall_time_s,throughput_ops_s,min_ms,mean_ms,p50_ms,p95_ms,p99_ms,max_ms,notes
+Cassandra,healthy_3_nodes,WRITE,ONE,300,300,0,100.0,1.801,166.61,2.826,5.876,4.857,10.803,23.247,47.774,
+Cassandra,healthy_3_nodes,READ,ONE,300,300,0,100.0,2.133,140.65,3.365,7.095,6.041,15.088,19.942,25.847,
+Cassandra,healthy_3_nodes,WRITE,QUORUM,300,300,0,100.0,2.513,119.38,4.008,8.249,7.157,14.659,20.048,27.362,
+Cassandra,healthy_3_nodes,READ,QUORUM,300,300,0,100.0,2.888,103.89,5.252,9.61,8.854,16.849,20.141,26.582,
+Cassandra,healthy_3_nodes,WRITE,ALL,300,300,0,100.0,2.364,126.91,4.02,7.75,6.745,14.687,17.298,20.677,
+Cassandra,healthy_3_nodes,READ,ALL,300,300,0,100.0,2.56,117.19,4.954,8.517,7.333,15.459,20.491,28.646,
+DynamoDB,baseline_managed,WRITE,QUORUM_MANAGED,300,300,0,100.0,2.092,143.42,4.225,6.862,6.247,11.316,18.78,53.951,AWS managed quorum PutItem
+DynamoDB,baseline_managed,READ,EVENTUAL_READ,300,300,0,100.0,1.806,166.14,3.909,5.993,5.129,11.937,15.396,19.463,ConsistentRead=False
+DynamoDB,baseline_managed,READ,STRONG_READ,300,300,0,100.0,1.429,209.99,3.779,4.749,4.782,5.63,6.658,10.712,ConsistentRead=True
+Cassandra,degraded_2_nodes,WRITE,ONE,200,200,0,100.0,0.495,404.16,1.504,2.384,2.086,3.557,9.78,12.373,
+Cassandra,degraded_2_nodes,READ,ONE,200,200,0,100.0,0.633,316.15,1.72,3.15,2.362,4.893,6.806,17.186,
+Cassandra,degraded_2_nodes,WRITE,QUORUM,200,200,0,100.0,0.947,211.21,2.968,4.614,4.145,7.744,13.316,18.788,
+Cassandra,degraded_2_nodes,READ,QUORUM,200,200,0,100.0,0.922,216.86,3.35,4.597,4.213,6.355,13.779,19.918,
+Cassandra,degraded_2_nodes,WRITE,ALL,200,0,200,0.0,0.773,0.0,0.0,0.0,0.0,0.0,0.0,0.0,Unavailable
+Cassandra,degraded_2_nodes,READ,ALL,200,0,200,0.0,0.757,0.0,0.0,0.0,0.0,0.0,0.0,0.0,Unavailable

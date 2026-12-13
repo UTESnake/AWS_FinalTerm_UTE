@@ -1,0 +1,105 @@
+******************** Stress Settings ********************
+Command:
+  Type: write
+  Count: 5,000
+  No Warmup: false
+  Consistency Level: QUORUM
+  Target Uncertainty: not applicable
+  Key Size (bytes): 10
+  Counter Increment Distibution: add=fixed(1)
+Rate:
+  Auto: false
+  Thread Count: 16
+  OpsPer Sec: 0
+Population:
+  Sequence: 1..5000
+  Order: ARBITRARY
+  Wrap: true
+Insert:
+  Revisits: Uniform:  min=1,max=1000000
+  Visits: Fixed:  key=1
+  Row Population Ratio: Ratio: divisor=1.000000;delegate=Fixed:  key=1
+  Batch Type: not batching
+Columns:
+  Max Columns Per Key: 5
+  Column Names: [C0, C1, C2, C3, C4]
+  Comparator: AsciiType
+  Timestamp: null
+  Variable Column Count: false
+  Slice: false
+  Size Distribution: Fixed:  key=34
+  Count Distribution: Fixed:  key=5
+Errors:
+  Ignore: false
+  Tries: 10
+Log:
+  No Summary: false
+  No Settings: false
+  File: /opt/benchmark/stress_write_quorum.log
+  Interval Millis: 1000
+  Level: NORMAL
+Mode:
+  API: JAVA_DRIVER_NATIVE
+  Connection Style: CQL_PREPARED
+  CQL Version: CQL3
+  Protocol Version: V5
+  Username: null
+  Password: null
+  Auth Provide Class: null
+  Max Pending Per Connection: 128
+  Connections Per Host: 8
+  Compression: NONE
+Node:
+  Nodes: [10.20.10.224, 10.20.20.140, 10.20.30.32]
+  Is White List: false
+  Datacenter: null
+Schema:
+  Keyspace: keyspace1
+  Replication Strategy: org.apache.cassandra.locator.NetworkTopologyStrategy
+  Replication Strategy Options: {dc1=3}
+  Table Compression: null
+  Table Compaction Strategy: null
+  Table Compaction Strategy Options: {}
+Transport:
+  truststore=null; truststore-password=null; keystore=null; keystore-password=null; ssl-protocol=TLS; ssl-alg=null; ssl-ciphers=TLS_RSA_WITH_AES_128_CBC_SHA,TLS_RSA_WITH_AES_256_CBC_SHA; 
+Port:
+  Native Port: 9042
+  JMX Port: 7199
+Graph:
+  File: null
+  Revision: unknown
+  Title: null
+  Operation: WRITE
+TokenRange:
+  Wrap: false
+  Split Factor: 1
+
+Sleeping 2s...
+Warming up WRITE with 3750 iterations...
+Running WRITE with 16 threads for 5000 iteration
+type                                               total ops,    op/s,    pk/s,   row/s,    mean,     med,     .95,     .99,    .999,     max,   time,   stderr, errors,  gc: #,  max ms,  sum ms,  sdv ms,      mb
+total,                                                   200,     200,     200,     200,     7.0,     5.9,    13.9,    18.6,    22.4,    22.4,    1.0,  0.00000,      0,      0,       0,       0,       0,       0
+total,                                                  3178,    2978,    2978,    2978,     5.3,     4.4,    11.5,    15.1,    17.7,    20.3,    2.0,  0.61793,      0,      0,       0,       0,       0,       0
+total,                                                  5000,    2831,    2831,    2831,     5.6,     4.4,    12.4,    18.5,    50.6,    51.0,    2.6,  0.36861,      0,      0,       0,       0,       0,       0
+
+
+Results:
+Op rate                   :    1,891 op/s  [WRITE: 1,891 op/s]
+Partition rate            :    1,891 pk/s  [WRITE: 1,891 pk/s]
+Row rate                  :    1,891 row/s [WRITE: 1,891 row/s]
+Latency mean              :    5.5 ms [WRITE: 5.5 ms]
+Latency median            :    4.4 ms [WRITE: 4.4 ms]
+Latency 95th percentile   :   11.9 ms [WRITE: 11.9 ms]
+Latency 99th percentile   :   15.8 ms [WRITE: 15.8 ms]
+Latency 99.9th percentile :   40.6 ms [WRITE: 40.6 ms]
+Latency max               :   51.0 ms [WRITE: 51.0 ms]
+Total partitions          :      5,000 [WRITE: 5,000]
+Total errors              :          0 [WRITE: 0]
+Total GC count            : 0
+Total GC memory           : 0.000 KiB
+Total GC time             :    0.0 seconds
+Avg GC time               :    NaN ms
+StdDev GC time            :    0.0 ms
+Total operation time      : 00:00:02
+
+END

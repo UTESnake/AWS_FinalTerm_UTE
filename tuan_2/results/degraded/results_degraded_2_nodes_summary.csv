@@ -1,0 +1,7 @@
+system,phase,operation,consistency_level,total_ops,success_ops,error_ops,availability_pct,wall_time_s,throughput_ops_s,min_ms,mean_ms,p50_ms,p95_ms,p99_ms,max_ms,notes
+Cassandra,degraded_2_nodes,WRITE,ONE,200,200,0,100.0,0.495,404.16,1.504,2.384,2.086,3.557,9.78,12.373,
+Cassandra,degraded_2_nodes,READ,ONE,200,200,0,100.0,0.633,316.15,1.72,3.15,2.362,4.893,6.806,17.186,
+Cassandra,degraded_2_nodes,WRITE,QUORUM,200,200,0,100.0,0.947,211.21,2.968,4.614,4.145,7.744,13.316,18.788,
+Cassandra,degraded_2_nodes,READ,QUORUM,200,200,0,100.0,0.922,216.86,3.35,4.597,4.213,6.355,13.779,19.918,
+Cassandra,degraded_2_nodes,WRITE,ALL,200,0,200,0.0,0.773,0.0,0.0,0.0,0.0,0.0,0.0,0.0,Unavailable
+Cassandra,degraded_2_nodes,READ,ALL,200,0,200,0.0,0.757,0.0,0.0,0.0,0.0,0.0,0.0,0.0,Unavailable

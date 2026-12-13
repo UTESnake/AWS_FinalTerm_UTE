@@ -1,0 +1,6 @@
+resource_name,aws_id,service,instance_or_mode,az,private_ip,vcpu,ram_gib,ebs_gp3_gib,role,final_status
+cassandra-dynamodb-lab-cassandra-node-1,i-0c18b3b0e7f644142,EC2,t3.large,us-east-1a,10.20.10.224,2,8,30,"Cassandra Seed Node (dc1, RF=3)",Terminated after Week 2 teardown
+cassandra-dynamodb-lab-cassandra-node-2,i-03919a2edc61f40b9,EC2,t3.large,us-east-1b,10.20.20.140,2,8,30,"Cassandra Data Node (dc1, RF=3)",Terminated after Week 2 teardown
+cassandra-dynamodb-lab-cassandra-node-3,i-0b2377c1e7be24970,EC2,t3.large,us-east-1c,10.20.30.32,2,8,30,"Cassandra Data Node (dc1, RF=3) - Fault Test Target",Stopped during fault test then Terminated
+cassandra-dynamodb-lab-benchmark-driver,i-018c50cf7a6427b39,EC2,t3.medium,us-east-1a,10.20.10.8,2,4,8,Benchmark Driver (Python + cassandra-stress),Terminated after Week 2 teardown
+cassandra-dynamodb-lab-events,cassandra-dynamodb-lab-events,DynamoDB,PAY_PER_REQUEST,us-east-1 (Regional),AWS Managed,0,0,0,"Event-Log Comparison Table (pk/sk, SSE)",Deleted after Week 2 teardown
