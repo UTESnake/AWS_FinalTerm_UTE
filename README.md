@@ -4,7 +4,14 @@
 
 Đề tài thuộc lĩnh vực **Databases**, đồng thời là **Phase 1** trong lộ trình phát triển chuyên đề quy mô lớn về *Hệ cơ sở dữ liệu phân tán chịu tải ghi cường độ cao* (Phase 2: đa trung tâm dữ liệu trên 2 AWS Regions; Phase 3: tối ưu `nodetool repair`, `compaction` và đối sánh engine C++ ScyllaDB; hướng nghiên cứu: kiểm chứng thực nghiệm định lý **CAP / PACELC**). Hồ sơ hiện hoàn thiện trọn vẹn phạm vi **Tuần 1**: nghiên cứu chuyên sâu dịch vụ, thiết kế kiến trúc 3 AZ, sơ đồ hệ thống, khóa lược đồ CQL và DynamoDB, triển khai hạ tầng nền tảng bằng CloudFormation IaC, áp dụng bộ thẻ Tag nhóm, kiểm chứng đầu-cuối trên AWS và trình bày báo cáo học thuật trực tiếp trên GitHub.
 
-**Cập nhật ngày 07/12/2026: đã triển khai và cập nhật stack CloudFormation `cassandra-dynamodb-week1` (19/19 tài nguyên `UPDATE_COMPLETE`), vượt qua 16/16 phép kiểm chứng trực tiếp tại `us-east-1`, đối chiếu khớp mã băm `SHA-256` cho 3 đối tượng trên S3 Evidence Bucket và xác nhận chi phí AWS Cost Explorer = `0,00 USD`.** [Báo cáo tổng hợp đồ án](BAO_CAO.md) và [Báo cáo tiến độ Tuần 1](tuan_1/docs/FINAL_REPORT.md) trình bày đầy đủ cơ sở thiết kế, số liệu quan sát và sản phẩm bàn giao.
+**Cập nhật ngày 13/12/2026 (Hoàn thành Tuần 2):** Đã triển khai cụm **Apache Cassandra `4.1.7` (`3 × t3.large`, `RF=3`) + `1 × t3.medium` Driver + bảng DynamoDB `cassandra-dynamodb-lab-events`** (`stack cassandra-dynamodb-week2`), đo đạc thực nghiệm **latency, throughput, `cassandra-stress` (`CL=QUORUM`, `1.891` write op/s, `2.363` read op/s)** và **test tắt 1 node (`2/3` nodes còn lại: `CL=ONE`/`QUORUM` giữ `100%` availability, `CL=ALL` giảm về `0%` `Unavailable`)**, đồng bộ bằng chứng lên S3 và **teardown hoàn toàn tài nguyên tính phí** (`0` EC2, `0` DynamoDB còn lại).
+
+## Phân tách Hồ sơ Báo cáo theo Tuần (Tuần 1 vs Tuần 2)
+
+| Giai đoạn | Phạm vi trọng tâm | Báo cáo chính | Dữ liệu CSV & Biểu đồ | Hạ tầng IaC |
+| --- | --- | --- | --- | --- |
+| **Tuần 1 (Đã duyệt)** | Nền tảng VPC 3 AZ, SG, S3 Evidence, CloudWatch, IAM `LabRole`, khóa schema CQL/DynamoDB (`0` EC2) | [Báo cáo Tuần 1](tuan_1/docs/FINAL_REPORT.md) · [Trang Tuần 1](tuan_1/README.md) | [6 CSV Tuần 1](tuan_1/docs/Bao_cao_tuan_1_CSV_24110345_24110348/) · [6 biểu đồ Tuần 1](tuan_1/results/charts/) | [week1-foundation.yaml](tuan_1/infrastructure/week1-foundation.yaml) |
+| **Tuần 2 (Tuần chốt)** | Cụm thật `3×t3.large + 1×t3.medium`, `RF=3`, `CL=ONE/QUORUM/ALL`, `cassandra-stress`, test tắt 1 node, đối sánh DynamoDB & Teardown | [Báo cáo Tuần 2](tuan_2/docs/FINAL_REPORT.md) · [Trang Tuần 2](tuan_2/README.md) | [5 CSV Tuần 2](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/) · [4 biểu đồ Tuần 2](tuan_2/results/charts/) | [week2-cluster.yaml](tuan_2/infrastructure/week2-cluster.yaml) |
 
 | Thông tin | Chi tiết |
 | --- | --- |
