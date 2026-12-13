@@ -23,6 +23,16 @@
 | Định hướng chuyên đề lớn | Phase 1 (4 tuần) → Phase 2 (Multi-DC `us-east-1`/`us-west-2`) → Phase 3 (Repair/Compaction) · Nghiên cứu CAP |
 | Môi trường thực hành | AWS Academy Learner Lab tại vùng `us-east-1` (`Account 263713650682`), dùng `LabRole` & `LabInstanceProfile` có sẵn |
 
+## Kết quả nổi bật Tuần 2 (Số đo thực nghiệm trực tiếp trên AWS)
+
+| Nội dung | Kết quả đo đạc thực nghiệm Tuần 2 | Hồ sơ đối chiếu |
+| --- | --- | --- |
+| Cụm thực nghiệm thật (`3+1` EC2) | `3 × t3.large` (Apache Cassandra `4.1.7`, `RF=3`, `dc1=3` trên `us-east-1a/b/c`) + `1 × t3.medium` Driver + bảng DynamoDB `cassandra-dynamodb-lab-events` | [week2-cluster.yaml](tuan_2/infrastructure/week2-cluster.yaml) · [Inventory CSV](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_cluster_inventory.csv) |
+| Event-log cụm khỏe (`3/3` nodes) | Cassandra `CL=QUORUM`: Write `8.249 ms` (`119.38 ops/s`), Read `9.610 ms` (`103.89 ops/s`); `CL=ONE`: Write `5.876 ms`, Read `7.095 ms`; DynamoDB `PutItem` `6.862 ms`, `STRONG_READ` `4.749 ms` (`209.99 ops/s`) | [Báo cáo Tuần 2](tuan_2/docs/FINAL_REPORT.md) · [Benchmark CSV](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_benchmark_summary.csv) |
+| Benchmark `cassandra-stress` (`CL=QUORUM`) | `n=5.000`, `16` threads: **WRITE `1,891 op/s`** (`mean 5.5 ms`, `p95 11.9 ms`, `0` lỗi) · **READ `2,363 op/s`** (`mean 5.1 ms`, `p95 11.1 ms`, `0` lỗi) | [Stress CSV](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_cassandra_stress_summary.csv) · [Biểu đồ Stress](tuan_2/results/charts/04_cassandra_stress_quorum.png) |
+| Test tắt 1 Node (`2/3` nodes `UN`) | Dừng Node 3 (`i-0b2377c1e7be24970`): `CL=ONE` **100%** (`200/200`), `CL=QUORUM` **100%** (`200/200`), `CL=ALL` **0%** (`Unavailable`) | [CAP Matrix CSV](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_consistency_availability_matrix.csv) · [Biểu đồ CAP](tuan_2/results/charts/03_node_failure_availability_cap.png) |
+| Teardown & Chi phí cuối phiên | Đã xóa stack `cassandra-dynamodb-week2` (`DELETE_COMPLETE`, `0` EC2, `0` DynamoDB); ước tính `~$0.136 USD` cho `~0.45h` chạy cụm; đủ 7 ảnh AWS Console | [Cost CSV](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_cost_summary.csv) · [7 ảnh Console](tuan_2/results/screenshots/) |
+
 ## Kết quả nổi bật Tuần 1 và phạm vi đã kiểm chứng
 
 | Nội dung | Kết quả và phạm vi đã kiểm chứng trực tiếp | Hồ sơ đối chiếu |
@@ -46,6 +56,7 @@ Ba điểm vào chính để đọc hồ sơ: **[Báo cáo tổng hợp đồ á
 | --- | --- |
 | Tổng hợp toàn đồ án | [Mục tiêu, kiến trúc 3 AZ, kết quả kiểm chứng và lộ trình 4 tuần](BAO_CAO.md) |
 | Danh mục minh chứng trực tiếp | [Đầy đủ địa chỉ URL GitHub cho báo cáo, CSV, biểu đồ, IaC và JSON](docs/EVIDENCE_INDEX.md) |
+| **Hồ sơ báo cáo Tuần 2** | **[Trang Tuần 2](tuan_2/README.md)** · **[Báo cáo thực nghiệm Tuần 2](tuan_2/docs/FINAL_REPORT.md)** · **[5 CSV Tuần 2](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/)** · **[4 Biểu đồ PNG](tuan_2/results/charts/)** · **[7 Ảnh Console](tuan_2/results/screenshots/)** |
 | Hồ sơ báo cáo Tuần 1 | [Trang Tuần 1](tuan_1/README.md) · [Báo cáo học thuật 5 chương (Markdown)](tuan_1/docs/FINAL_REPORT.md) · [Báo cáo tổng hợp (BAO_CAO.md)](BAO_CAO.md) |
 | Bộ CSV và Biểu đồ Tuần 1 | [Sáu tệp CSV kiểm chứng & phân tích](tuan_1/docs/Bao_cao_tuan_1_CSV_24110345_24110348/) · [Sáu biểu đồ PNG và manifest](tuan_1/results/charts/) · [Danh mục CSV & SHA-256](docs/csv_catalog.csv) |
 | Minh chứng AWS trực tiếp | [Tóm tắt triển khai](tuan_1/results/DEPLOYMENT.md) · [14/14 CLI checks JSON](tuan_1/results/week1-live-verification.json) · [16/16 E2E S3/CW JSON](tuan_1/results/week1-s3-cw-evidence.json) |
