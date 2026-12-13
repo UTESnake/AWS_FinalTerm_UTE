@@ -29,9 +29,13 @@ venv/
 *.tfstate*
 cdk.out/
 
-# Scratch / ad-hoc local output
+# Scratch / ad-hoc local output & Week 2 temporary benchmark archives
 /output/
 *.tmp
+*.bak
+apache-cassandra-*.tar.gz
+cassandra.tar.gz
+ssm_*.json
 
 # Editor and operating-system files
 .vscode/
