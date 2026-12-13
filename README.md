@@ -138,6 +138,50 @@ Với hệ số nhân bản $N = \text{RF} = 3$, tính nhất quán mạnh giữ
 
 Khi dừng 1 node Cassandra ở Tuần 4 (`2/3` bản sao còn sống): `CL = ONE` ($W=1 \le 2$) và `CL = QUORUM` ($W=2 \le 2$) vẫn đủ số replica để chấp nhận ghi (trong đó `QUORUM` giữ nguyên tính nhất quán mạnh $2 + 2 > 3$), còn `CL = ALL` ($W=3 > 2$) lập tức thất bại với `UnavailableException`. Ma trận thực nghiệm Tuần 2–4 sẽ đo tối thiểu **3 lượt lặp độc lập** cho mỗi tổ hợp trạng thái để kiểm chứng giả thuyết này bằng phân vị độ trễ `p50/p95/p99` và tỷ lệ lỗi thực tế.
 
+## Kết quả triển khai và đo đạc thực nghiệm Tuần 2
+
+### Snapshot trực tiếp trên AWS Learner Lab (`Account 263713650682`, `us-east-1`)
+
+Đợt triển khai và đo đạc thực nghiệm ngày **13/12/2026 (`10:08–10:36 UTC` / `17:08–17:36 giờ Việt Nam`)** đã dựng thực tế stack **`cassandra-dynamodb-week2`** gồm `3 × t3.large` (Apache Cassandra `4.1.7`, `RF = 3`, `NetworkTopologyStrategy` `dc1 = 3` trải đều trên `us-east-1a`, `us-east-1b`, `us-east-1c`) + `1 × t3.medium` (Benchmark Driver) + bảng DynamoDB `cassandra-dynamodb-lab-events` (`PAY_PER_REQUEST`), đồng bộ toàn bộ dữ liệu raw lên S3 Evidence Bucket rồi thực hiện **teardown hoàn toàn** cuối phiên.
+
+![Kho minh chứng S3 Tuần 2](tuan_2/results/screenshots/01_s3_week2_healthy.jpg)
+
+*Hình 2a. Ảnh chụp màn hình AWS Management Console tại `s3://cassandra-dynamodb-lab-263713650682-us-east-1-evidence/week2/healthy/` (`Account ID: 2637-1365-0682`, `us-east-1`, `December 13, 2026, 17:31:36 UTC+07:00`) hiển thị trực tiếp các tệp CSV và log `cassandra-stress` được đẩy từ máy Driver EC2. Đối chiếu thư mục lỗi 1 node tại [02_s3_week2_degraded.jpg](tuan_2/results/screenshots/02_s3_week2_degraded.jpg).*
+
+### Phân phối độ trễ (Mean, p95, p99) và Thông lượng trên cụm khỏe mạnh (`3/3` nodes)
+
+![Đối sánh Latency Cassandra vs DynamoDB](tuan_2/results/charts/01_latency_comparison_healthy.png)
+
+*Hình 2b. Phân phối độ trễ (`Mean`, `p95`, `p99`) cho 300 lượt ghi và 300 lượt đọc (payload `1 KB` kèm `SHA-256`) giữa cụm Cassandra `3 × t3.large` (`ONE`, `QUORUM`, `ALL`) và Amazon DynamoDB (`PutItem`, `Eventual Read`, `Strong Read`). Nguồn: [week2_benchmark_summary.csv](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_benchmark_summary.csv).*
+
+![Đối sánh Throughput Cassandra vs DynamoDB](tuan_2/results/charts/02_throughput_comparison.png)
+
+*Hình 2c. Thông lượng đơn luồng (`ops/sec`) đo từ máy Driver `t3.medium` độc lập: nâng mức ghi Cassandra từ `ONE` (`5.876 ms`, `166.61 ops/s`) lên `QUORUM` (`8.249 ms`, `119.38 ops/s`) làm tăng độ trễ `+40,4%` để đổi lấy giao thoa đa số replica liên AZ; DynamoDB `STRONG_READ` đạt độ ổn định đuôi vượt trội (`mean 4.749 ms`, `p99 = 6.658 ms`, `209.99 ops/s`).*
+
+### Benchmark tải đồng thời `cassandra-stress` (`CL=QUORUM`, `RF=3`, `16` threads)
+
+![Kết quả cassandra-stress CL=QUORUM](tuan_2/results/charts/04_cassandra_stress_quorum.png)
+
+*Hình 2d. Kết quả `cassandra-stress` (`5.000` partitions, `16` luồng song song, `CL=QUORUM`, `dc1=3`): chiều **WRITE đạt `1.891 op/s`** (`mean 5.5 ms`, `median 4.4 ms`, `p95 11.9 ms`, `p99 15.8 ms`, `0` lỗi) và chiều **READ đạt `2.363 op/s`** (`mean 5.1 ms`, `median 4.4 ms`, `p95 11.1 ms`, `p99 14.4 ms`, `0` lỗi). Nguồn: [week2_cassandra_stress_summary.csv](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_cassandra_stress_summary.csv), [stress_write_quorum.log](tuan_2/results/healthy/stress_write_quorum.log), [stress_read_quorum.log](tuan_2/results/healthy/stress_read_quorum.log).*
+
+### Thực nghiệm dừng 1 Node (`2/3` nodes còn lại) — Kiểm chứng định lý CAP & Quorum
+
+![Kiểm chứng CAP khi tắt 1 node](tuan_2/results/charts/03_node_failure_availability_cap.png)
+
+*Hình 2e. Chủ động dừng EC2 Node 3 (`i-0b2377c1e7be24970`, `10.20.30.32` → `DN` trong `nodetool status`): **`CL=ONE`** (`200/200`) và **`CL=QUORUM`** (`200/200`, Write `4.614 ms`, Read `4.597 ms`) duy trì **100% tính sẵn sàng** (trong đó `QUORUM` bảo toàn nhất quán mạnh $W+R = 4 > 3$), còn **`CL=ALL`** sụp đổ về **0% tính sẵn sàng** (`200/200 Unavailable`). Nguồn: [week2_consistency_availability_matrix.csv](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_consistency_availability_matrix.csv).*
+
+### Xác nhận Teardown hoàn toàn tài nguyên và Chi phí cuối phiên
+
+![Xác nhận 4 máy EC2 đã Terminated sau Teardown](tuan_2/results/screenshots/03_ec2_terminated_4_instances.jpg)
+
+*Hình 2f. Xác nhận 4 máy EC2 (`3 × t3.large` + `1 × t3.medium`) chuyển sang `Terminated` sau khi xóa stack `cassandra-dynamodb-week2` ([05_cfn_week2_delete_complete.png](tuan_2/results/screenshots/05_cfn_week2_delete_complete.png)), đồng thời `0` bảng DynamoDB còn lại ([04_dynamodb_tables_0.png](tuan_2/results/screenshots/04_dynamodb_tables_0.png)).*
+
+![AWS Cost Explorer cuối phiên Tuần 2](tuan_2/results/screenshots/07_aws_cost_explorer.jpg)
+
+*Hình 2g. Màn hình AWS Cost Explorer sau khi hoàn tất teardown (`$0.00` tại thời điểm chụp do độ trễ đồng bộ hóa đơn ~24h của AWS; chi phí thực tế theo đơn giá On-Demand cho ~27 phút chạy cụm `3 × t3.large + 1 × t3.medium + 98 GiB gp3 + DynamoDB` chỉ khoảng **`~$0.136 USD`**). Nguồn: [week2_cost_summary.csv](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_cost_summary.csv) và [aws_cost_explorer.json](tuan_2/results/aws_cost_explorer.json).*
+
+---
+
 ## Kết quả triển khai và kiểm chứng thực tế Tuần 1
 
 ### Snapshot trực tiếp trên AWS Learner Lab (`Account 263713650682`, `us-east-1`)
@@ -184,11 +228,11 @@ Mô hình FinOps chỉ rõ: với lộ trình 16 giờ chạy thực nghiệm tr
 
 ### Phân công, thời gian đã xác nhận và minh bạch sử dụng AI
 
-| Sinh viên | Phần việc chuyên môn chính | Tuần 1 | Tuần 2–4 (Kế hoạch) | Tổng đã xác nhận |
+| Sinh viên | Phần việc chuyên môn chính | Tuần 1 | Tuần 2 | Tổng đã xác nhận |
 | --- | --- | ---: | ---: | ---: |
-| **Huỳnh Hồng Thủy (`24110345`)** | CloudFormation IaC, VPC 3 AZ, Security Groups, S3/CW, IAM `LabRole`, hệ thống thẻ Tag và script vận hành | **9,5 giờ** | ≥ 8,0 giờ/tuần | **9,5 giờ** |
-| **Phạm Uyên Thư (`24110348`)** | Nghiên cứu Cassandra/DynamoDB, lược đồ CQL & `pk`/`sk`, ma trận Quorum CAP, FinOps, CSV/biểu đồ và báo cáo | **9,0 giờ** | ≥ 8,0 giờ/tuần | **9,0 giờ** |
-| **Cả hai sinh viên** | Thiết kế kiến trúc, kiểm chứng trực tiếp AWS và hoàn thiện hồ sơ đa định dạng | **18,5 giờ** | ≥ 16,0 giờ/tuần | **18,5 giờ** |
+| **Huỳnh Hồng Thủy (`24110345`)** | CloudFormation IaC (Tuần 1 & cụm EC2/DynamoDB Tuần 2), VPC 3 AZ, SG, S3/CW, điều phối SSM, dừng node test lỗi và teardown | **9,5 giờ** | **9,0 giờ** | **18,5 giờ** |
+| **Phạm Uyên Thư (`24110348`)** | Lược đồ CQL & `pk`/`sk`, trình benchmark `run_benchmark.py` & `cassandra-stress`, phân tích CAP/FinOps, CSV/biểu đồ và báo cáo | **9,0 giờ** | **9,0 giờ** | **18,0 giờ** |
+| **Cả hai sinh viên** | Thiết kế kiến trúc, triển khai & đo đạc trực tiếp trên AWS Learner Lab và hoàn thiện hồ sơ Tuần 1–2 | **18,5 giờ** | **18,0 giờ** | **36,5 giờ** |
 
 Công cụ AI/LLM được sử dụng hỗ trợ sinh khung template IaC/script kiểm toán, dựng biểu đồ Matplotlib từ CSV thực tế và chuẩn hóa trình bày báo cáo Markdown; toàn bộ quyết định kiến trúc, cấu hình hạn mức, triển khai trên AWS Learner Lab và giải trình vấn đáp do hai sinh viên trực tiếp thực hiện. Xem chi tiết tại [worklog có minh chứng](docs/WORKLOG.md).
 
@@ -207,9 +251,13 @@ Công cụ AI/LLM được sử dụng hỗ trợ sinh khung template IaC/script
 | Đường dẫn | Vai trò |
 | --- | --- |
 | [docs/](docs/README.md) | Kiến trúc 3 AZ, mô hình dữ liệu & CAP, hướng dẫn vận hành, đọc mã nguồn, worklog, danh mục CSV và chỉ mục minh chứng |
+| [tuan_2/infrastructure/](tuan_2/infrastructure/week2-cluster.yaml) | Template CloudFormation Tuần 2 khởi tạo `3 × t3.large` (Cassandra `4.1.7`, `RF=3`) + `1 × t3.medium` (Driver) + bảng DynamoDB |
+| [tuan_2/scripts/](tuan_2/scripts/) | Chương trình đo đạc thực nghiệm `run_benchmark.py` (Cassandra vs DynamoDB) và `generate_week2_artifacts.py` (tổng hợp CSV & PNG) |
+| [tuan_2/docs/](tuan_2/docs/FINAL_REPORT.md) | Báo cáo thực nghiệm Tuần 2 viết hoàn toàn từ số đo mới và bộ 5 CSV chuẩn hóa ([Bao_cao_tuan_2_CSV_24110345_24110348/](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/)) |
+| [tuan_2/results/](tuan_2/results/) | Dữ liệu raw từng request (`healthy/`, `degraded/`), log `cassandra-stress`, JSON Cost Explorer, 4 biểu đồ PNG và 7 ảnh AWS Console |
 | [tuan_1/infrastructure/](tuan_1/infrastructure/week1-foundation.yaml) | Template CloudFormation 19 tài nguyên nền tảng, DDL Cassandra `RF=3` (`cassandra-schema.cql`) và cấu hình bảng DynamoDB |
 | [tuan_1/scripts/](tuan_1/scripts/) | Bộ PowerShell `deploy.ps1` / `verify.ps1` / `cleanup.ps1` và các công cụ Python thu thập bằng chứng, vẽ biểu đồ, kiểm toán |
-| [tuan_1/docs/](tuan_1/docs/FINAL_REPORT.md) | Báo cáo học thuật 5 chương (Markdown), bộ 6 CSV, phân công, nhật ký và nội dung nộp LMS |
+| [tuan_1/docs/](tuan_1/docs/FINAL_REPORT.md) | Báo cáo học thuật 5 chương Tuần 1 (Markdown), bộ 6 CSV, phân công, nhật ký và nội dung nộp LMS |
 | [tuan_1/results/](tuan_1/results/README.md) | Hai tệp JSON minh chứng trực tiếp từ AWS, tóm tắt triển khai và 6 biểu đồ phân tích PNG kèm manifest |
 | [tuan_1/tests/](tuan_1/tests/test_week1_foundation.py) | Bộ kiểm thử hồi quy xác minh ràng buộc quota, bảo mật Security Group/S3, toán học Quorum và không rò rỉ khóa bí mật |
 | [.github/workflows/](.github/workflows/verify-repository.yml) | Quy trình GitHub Actions CI tự động kiểm toán toàn bộ kho mã nguồn trên mỗi lượt push/pull request |
@@ -269,16 +317,20 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tuan_1\scripts\cleanup.ps1
 
 ## Tài liệu chi tiết
 
+- [Trang hồ sơ và kết quả Tuần 2](tuan_2/README.md) · [Báo cáo thực nghiệm Tuần 2 (Markdown)](tuan_2/docs/FINAL_REPORT.md)
+- [Trang hồ sơ và kết quả Tuần 1](tuan_1/README.md) · [Báo cáo học thuật 5 chương Tuần 1 (Markdown)](tuan_1/docs/FINAL_REPORT.md)
 - [Báo cáo tổng hợp tiến độ đồ án](BAO_CAO.md)
-- [Trang hồ sơ và kết quả Tuần 1](tuan_1/README.md)
-- [Báo cáo học thuật 5 chương Tuần 1 (Markdown)](tuan_1/docs/FINAL_REPORT.md)
 - [Danh mục minh chứng trực tiếp trên GitHub](docs/EVIDENCE_INDEX.md)
 - [Kiến trúc hệ thống và thiết kế mạng 3 AZ](docs/architecture.md)
 - [Mô hình dữ liệu theo truy vấn và phương pháp thực nghiệm định lý CAP](docs/data-modeling-and-cap.md)
 - [Hướng dẫn đọc mã nguồn phục vụ bảo vệ vấn đáp](docs/source-guide.md)
 - [Hướng dẫn cài đặt, vận hành và quản lý phiên Learner Lab](docs/operation.md)
-- [Nhật ký công việc, phân công nhóm (18,5 giờ) và công bố AI](docs/WORKLOG.md)
+- [Nhật ký công việc, phân công nhóm (36,5 giờ) và công bố AI](worklog.csv)
 - [Danh mục CSV, số dòng và mã băm SHA-256](docs/csv_catalog.csv)
+- [Commit hạ tầng cụm Tuần 2 — f8bb00e](https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/f8bb00e) — `feat(infra): add Week 2 CloudFormation template for 3-node Cassandra cluster and DynamoDB`
+- [Commit benchmark & biểu đồ Tuần 2 — 376a3e5](https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/376a3e55ca18eeb0b7393cd11f7192a07f6f05c9) — `feat(benchmark): add Week 2 Cassandra vs DynamoDB benchmark and chart scripts`
+- [Commit dữ liệu đo CSV, log, biểu đồ & ảnh Console Tuần 2 — e9c2217](https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/e9c2217c5476d49f3fe5bdfd958c12363edb581b) — `data(results): add Week 2 experimental CSVs, stress logs, charts, and console screenshots`
+- [Commit báo cáo thực nghiệm Tuần 2 — 272b71d](https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/272b71dac28eb56ee5834cb9e299f440cdae606c) — `docs(report): add Week 2 experimental report and separate Week 1/Week 2 in README`
 - [Commit khởi tạo nền tảng Tuần 1 — 207e922](https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/207e922b92f70c3cfa4b077c89ba35fd1e10c25c) — `feat(aws): add week 1 foundation and architecture`
 - [Commit lược đồ Cassandra & DynamoDB — e81b8e8](https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/e81b8e8488a4fcb6744106fb2835dfca6dd51344) — `feat(database): add query-driven cassandra and dynamodb schemas`
 - [Commit cập nhật tag nhóm & kiểm chứng live AWS — fa6cc2e](https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/fa6cc2ea8e5c3fef24bb97198b325f744b1a9c7b) — `feat(aws): update week 1 stack for team tags and live verification`
