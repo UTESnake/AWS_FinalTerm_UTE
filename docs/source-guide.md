@@ -1,6 +1,6 @@
 # Hướng dẫn đọc mã nguồn và giải trình cấu hình khi bảo vệ vấn đáp
 
-Theo quy định học phần, sinh viên được phép sử dụng AI/LLM để hỗ trợ sinh mã và gỡ lỗi, nhưng **phải hiểu và giải thích được mọi cấu hình, quyết định thiết kế và dòng mã khi kiểm tra vấn đáp**. Tài liệu này hướng dẫn thứ tự đọc mã nguồn và tóm tắt cơ chế hoạt động cốt lõi của từng tệp.
+Tài liệu này hướng dẫn thứ tự đọc mã nguồn và tóm tắt cơ chế hoạt động cốt lõi của từng tệp phục vụ kiểm tra vấn đáp.
 
 ## 1. Thứ tự đọc mã nguồn được khuyến nghị
 

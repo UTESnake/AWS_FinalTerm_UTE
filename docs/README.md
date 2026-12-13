@@ -13,9 +13,14 @@
 - [Hướng dẫn cài đặt, vận hành và quản lý vòng đời phiên AWS Learner Lab](operation.md)
 - [Hướng dẫn đọc mã nguồn và chuẩn bị bảo vệ vấn đáp](source-guide.md)
 - [Cấu trúc thư mục và sơ đồ tệp chuẩn của Repository](repository-layout.md)
-- [Nhật ký giờ công, phân công thành viên và công bố sử dụng AI](WORKLOG.md)
+- [Nhật ký giờ công và phân công thành viên](WORKLOG.md)
 - [Bảng giờ công chuẩn hóa toàn khóa](../worklog.csv)
 - [Danh mục CSV kèm số dòng, số cột và mã băm SHA-256](csv_catalog.csv)
+
+## Hồ sơ bàn giao Tuần 2
+
+- [Trang tổng quan Tuần 2](../tuan_2/README.md) · [Báo cáo thực nghiệm Tuần 2](../tuan_2/docs/FINAL_REPORT.md) · [Template cụm EC2 & DynamoDB](../tuan_2/infrastructure/week2-cluster.yaml)
+- [Thư mục 5 bảng dữ liệu CSV Tuần 2](../tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/) · [Bốn biểu đồ PNG](../tuan_2/results/charts/) · [Bảy ảnh chụp AWS Console](../tuan_2/results/screenshots/)
 
 ## Hồ sơ bàn giao Tuần 1
 

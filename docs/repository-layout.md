@@ -20,7 +20,7 @@ AWS_FinalTerm_UTE/
 │   ├── operation.md                   Hướng dẫn cài đặt, triển khai, kiểm chứng và quản lý phiên Learner Lab
 │   ├── repository-layout.md           Bản đồ thư mục và vai trò từng nhóm tệp
 │   ├── source-guide.md                Hướng dẫn đọc mã nguồn và câu hỏi trọng tâm phục vụ bảo vệ vấn đáp
-│   ├── WORKLOG.md                     Phân công hai thành viên, giờ công và công bố phạm vi sử dụng AI
+│   ├── WORKLOG.md                     Phân công hai thành viên và tổng hợp giờ công các tuần
 │   ├── EVIDENCE_INDEX.md              Danh mục liên kết GitHub đầy đủ để sao chép nộp bài và đối chiếu
 │   └── csv_catalog.csv                Danh mục toàn bộ tệp CSV kèm số dòng, số cột và mã băm SHA-256
 └── tuan_1/

@@ -38,7 +38,7 @@ Danh mục này kết nối báo cáo với mã hạ tầng CloudFormation, kế
 
 - **Bản ghi JSON kiểm chứng trực tiếp AWS (`week1-live-verification.json` & `week1-s3-cw-evidence.json`):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_1/results](https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_1/results).
 
-- **Nhật ký công việc, phân công 18,5 giờ và công bố sử dụng AI:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_1/docs/WORKLOG.md](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_1/docs/WORKLOG.md).
+- **Nhật ký công việc và phân công nhóm:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/docs/WORKLOG.md](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/docs/WORKLOG.md).
 
 - **Bộ script triển khai, kiểm chứng, thu thập bằng chứng và kiểm toán tự động:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_1/scripts](https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_1/scripts).
 
