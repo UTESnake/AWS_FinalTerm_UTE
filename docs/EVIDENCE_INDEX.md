@@ -3,22 +3,23 @@
 **Đề tài:** Cụm Apache Cassandra 3 node trên Amazon EC2 đối sánh với Amazon DynamoDB (*3-node Cassandra/ScyllaDB cluster on EC2 versus DynamoDB — Group: Databases*).  
 **Học phần:** Điện toán đám mây (Cloud Computing — Đợt 2, HK1 năm học 2026–2027) · **GVHD:** ThS. Huỳnh Xuân Phụng.  
 **Sinh viên thực hiện:** Huỳnh Hồng Thủy (`24110345`) và Phạm Uyên Thư (`24110348`).  
-**Cập nhật danh mục:** 07/12/2026, UTC+7 (tài khoản AWS Learner Lab `263713650682`, vùng `us-east-1`).
+**Cập nhật danh mục:** 13/12/2026, UTC+7 (tài khoản AWS Learner Lab `263713650682`, vùng `us-east-1`).
 
-Danh mục này kết nối báo cáo với mã hạ tầng CloudFormation, kết quả kiểm chứng trực tiếp trên AWS, các bảng dữ liệu CSV kèm mã băm `SHA-256`, sơ đồ kiến trúc, biểu đồ phân tích và nhật ký giờ công. Mọi liên kết đều ở dạng URL đầy đủ để giảng viên thuận tiện bấm mở hoặc sao chép.
+Danh mục này kết nối báo cáo với mã hạ tầng CloudFormation, kết quả kiểm chứng và đo đạc trực tiếp trên AWS, các bảng dữ liệu CSV kèm mã băm `SHA-256`, sơ đồ kiến trúc, biểu đồ phân tích và nhật ký giờ công. Mọi liên kết đều ở dạng URL đầy đủ để giảng viên thuận tiện bấm mở hoặc sao chép.
 
 - **Báo cáo tổng hợp tiến độ đồ án:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/BAO_CAO.md](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/BAO_CAO.md).
-- **Báo cáo học thuật Tuần 1 (5 chương):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_1/docs/FINAL_REPORT.md](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_1/docs/FINAL_REPORT.md).
+- **Báo cáo thực nghiệm Tuần 2 (`3×t3.large + 1×t3.medium`, `RF=3`, `CL=QUORUM`, DynamoDB & Teardown):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_2/docs/FINAL_REPORT.md](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_2/docs/FINAL_REPORT.md).
+- **Báo cáo nền tảng Tuần 1 (5 chương):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_1/docs/FINAL_REPORT.md](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_1/docs/FINAL_REPORT.md).
 
 ## 1. Tổng hợp các bộ dữ liệu và hồ sơ đã kiểm chứng
 
 | Bộ hồ sơ | Quy mô dữ liệu | Phạm vi và đối chiếu toàn vẹn |
 | --- | --- | --- |
 | **Stack CloudFormation Tuần 1** | **19/19** tài nguyên `UPDATE_COMPLETE` | Đọc trực tiếp từ `us-east-1`, Account `263713650682`, tag `Owner=24110345-24110348` |
-| **Kiểm chứng tự động AWS** | **14/14** check CLI (`verify.ps1`) & **16/16** check E2E Boto3 | Kiểm tra VPC 3 AZ, SG không mở `0.0.0.0/0`, IAM `LabRole`, S3 SHA-256, CloudWatch Logs và Cost Explorer |
-| **Kho minh chứng S3 thực tế** | **3 đối tượng** (`3.856 byte`, `SSE=AES256`, `Versioning=Enabled`) | Tải lên và tải ngược đối chiếu khớp mã băm `SHA-256` 3/3 đối tượng tại `s3://cassandra-dynamodb-lab-263713650682-us-east-1-evidence/week1/` |
-| **Bộ CSV và Biểu đồ Tuần 1** | **6 bảng CSV** + **1 sơ đồ kiến trúc** + **6 biểu đồ PNG** | Đăng ký mã băm `SHA-256` tại [docs/csv_catalog.csv](csv_catalog.csv) và [week1_chart_manifest.json](../tuan_1/results/charts/week1_chart_manifest.json) |
-| **Nhật ký giờ công Tuần 1** | **18,5 giờ** (`9,5h` + `9,0h`) | Đạt yêu cầu `≥ 8,0 giờ/sinh viên/tuần`, gắn từng đầu việc `W1-01..W1-07` với tệp sản phẩm |
+| **Kiểm chứng tự động AWS Tuần 1** | **14/14** check CLI (`verify.ps1`) & **16/16** check E2E Boto3 | Kiểm tra VPC 3 AZ, SG không mở `0.0.0.0/0`, IAM `LabRole`, S3 SHA-256, CloudWatch Logs và Cost Explorer |
+| **Cụm thực nghiệm Tuần 2** | **3 × `t3.large`** (Cassandra `4.1.7` `RF=3`) + **1 × `t3.medium`** + **DynamoDB** | `8/8 vCPU`, `98/100 GiB EBS gp3`; `cassandra-stress` `CL=QUORUM`: `1.891` write / `2.363` read op/s; tắt 1 node: `QUORUM 100%`, `ALL 0%` |
+| **Bộ CSV, Biểu đồ & Ảnh Console** | **18 tệp CSV** + **10 biểu đồ PNG** + **7 ảnh Console Tuần 2** | Toàn bộ 18 tệp CSV khớp mã băm `SHA-256` tại [docs/csv_catalog.csv](csv_catalog.csv); xác nhận teardown `DELETE_COMPLETE` & Billing `$0.02` MTD |
+| **Nhật ký giờ công Tuần 1–2** | **36,5 giờ** (Tuần 1: `18,5h`; Tuần 2: `18,0h`) | Đạt yêu cầu `≥ 8,0 giờ/sinh viên/tuần`, gắn từng đầu việc với tệp sản phẩm trong repository |
 
 ## 2. Minh chứng đầy đủ của Tuần 1
 
@@ -54,8 +55,20 @@ Danh mục này kết nối báo cáo với mã hạ tầng CloudFormation, kế
 
 - **Commit `8eab823`:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/8eab823a468797a7fd700293439ba40f48cb4c27](https://github.com/UTESnake/AWS_FinalTerm_UTE/commit/8eab823a468797a7fd700293439ba40f48cb4c27) — `docs: rewrite readme, week 1 report, and team evidence catalog`
 
-## 3. Kiểm thử tự động và quy trình CI
+## 3. Minh chứng đầy đủ của Tuần 2
 
-- **Danh mục CSV và mã băm SHA-256:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/docs/csv_catalog.csv](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/docs/csv_catalog.csv).
-- **Bộ unit test kiểm tra ràng buộc IaC, bảo mật và Quorum `RF=3`:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_1/tests/test_week1_foundation.py](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_1/tests/test_week1_foundation.py).
+- **Trang hồ sơ Tuần 2 (`tuan_2/README.md`):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_2/README.md](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_2/README.md).
+- **Báo cáo thực nghiệm Tuần 2 (`tuan_2/docs/FINAL_REPORT.md`):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_2/docs/FINAL_REPORT.md](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_2/docs/FINAL_REPORT.md).
+- **Template CloudFormation cụm Tuần 2 (`week2-cluster.yaml`):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_2/infrastructure/week2-cluster.yaml](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_2/infrastructure/week2-cluster.yaml).
+- **Năm bảng CSV tổng hợp kết quả Tuần 2:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348](https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348).
+- **Dữ liệu raw từng thao tác và log `cassandra-stress` (`healthy/` & `degraded/`):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_2/results](https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_2/results).
+- **Bốn biểu đồ phân tích thực nghiệm PNG Tuần 2:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_2/results/charts](https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_2/results/charts).
+- **Bảy ảnh chụp AWS Console (S3, Teardown EC2/DynamoDB/CFN & Billing `$0.02`):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_2/results/screenshots](https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_2/results/screenshots).
+- **Nhật ký và phân công Tuần 2 (18,0 giờ):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_2/docs/WORKLOG.md](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_2/docs/WORKLOG.md).
+
+## 4. Kiểm thử tự động và quy trình CI
+
+- **Danh mục CSV và mã băm SHA-256 (18 tệp):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/docs/csv_catalog.csv](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/docs/csv_catalog.csv).
+- **Bộ unit test Tuần 1 (IaC, bảo mật, Quorum `RF=3`):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_1/tests/test_week1_foundation.py](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_1/tests/test_week1_foundation.py).
+- **Bộ unit test Tuần 2 (Cụm 3+1, CSV thực nghiệm & CAP tắt 1 node):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_2/tests/test_week2_cluster.py](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_2/tests/test_week2_cluster.py).
 - **Workflow GitHub Actions CI (`verify-repository.yml`):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/.github/workflows/verify-repository.yml](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/.github/workflows/verify-repository.yml).
