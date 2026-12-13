@@ -1,0 +1,374 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Week 2 experimental cluster for Cassandra (3x t3.large, RF=3) vs DynamoDB.
+  Deploys 3 Cassandra nodes across 3 AZs, 1 t3.medium benchmark driver node,
+  and the DynamoDB event-log table using Week 1 VPC, subnets, and security groups.
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: cassandra-dynamodb-lab
+  Owner:
+    Type: String
+    Default: '24110345-24110348'
+  Environment:
+    Type: String
+    Default: lab
+  LatestAmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+  SubnetIdA:
+    Type: AWS::EC2::Subnet::Id
+  SubnetIdB:
+    Type: AWS::EC2::Subnet::Id
+  SubnetIdC:
+    Type: AWS::EC2::Subnet::Id
+  CassandraSecurityGroupId:
+    Type: AWS::EC2::SecurityGroup::Id
+  ApplicationSecurityGroupId:
+    Type: AWS::EC2::SecurityGroup::Id
+  LabInstanceProfileName:
+    Type: String
+    Default: LabInstanceProfile
+  CassandraVersion:
+    Type: String
+    Default: 4.1.7
+
+Resources:
+  EventLogTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      TableName: !Sub '${ProjectName}-events'
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      SSESpecification:
+        SSEEnabled: true
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-events'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Course
+          Value: CloudComputing
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  CassandraSelfCqlIngress:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      Description: Allow CQL between Cassandra nodes for local/cluster cqlsh checks
+      FromPort: 9042
+      GroupId: !Ref CassandraSecurityGroupId
+      IpProtocol: tcp
+      SourceSecurityGroupId: !Ref CassandraSecurityGroupId
+      ToPort: 9042
+
+  CassandraNode1:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: t3.large
+      IamInstanceProfile: !Ref LabInstanceProfileName
+      SubnetId: !Ref SubnetIdA
+      SecurityGroupIds:
+        - !Ref CassandraSecurityGroupId
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            VolumeSize: 30
+            VolumeType: gp3
+            DeleteOnTermination: true
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euxo pipefail
+          exec > /var/log/cassandra-bootstrap.log 2>&1
+          dnf install -y java-11-amazon-corretto-headless tar gzip python3 procps-ng
+          TOKEN=$(curl -sX PUT "http://169.254.169.254/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 21600")
+          PRIVATE_IP=$(curl -sH "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/local-ipv4)
+          VER="${CassandraVersion}"
+          cd /tmp
+          curl -fSL "https://dlcdn.apache.org/cassandra/$VER/apache-cassandra-$VER-bin.tar.gz" -o cassandra.tar.gz || \
+            curl -fSL "https://archive.apache.org/dist/cassandra/$VER/apache-cassandra-$VER-bin.tar.gz" -o cassandra.tar.gz
+          tar -xzf cassandra.tar.gz -C /opt
+          ln -sfn "/opt/apache-cassandra-$VER" /opt/cassandra
+          rm -f cassandra.tar.gz
+          mkdir -p /var/lib/cassandra/data /var/lib/cassandra/commitlog /var/lib/cassandra/saved_caches /var/log/cassandra
+          CONF=/opt/cassandra/conf/cassandra.yaml
+          sed -i "s/^cluster_name:.*/cluster_name: '${ProjectName}'/" "$CONF"
+          sed -i "s/^endpoint_snitch:.*/endpoint_snitch: GossipingPropertyFileSnitch/" "$CONF"
+          sed -i "s/^listen_address:.*/listen_address: $PRIVATE_IP/" "$CONF"
+          sed -i "s/^rpc_address:.*/rpc_address: $PRIVATE_IP/" "$CONF"
+          sed -i "s/- seeds:.*/- seeds: \"$PRIVATE_IP\"/" "$CONF"
+          cat <<RACK > /opt/cassandra/conf/cassandra-rackdc.properties
+          dc=dc1
+          rack=us-east-1a
+          RACK
+          cat <<'UNIT' > /etc/systemd/system/cassandra.service
+          [Unit]
+          Description=Apache Cassandra
+          After=network-online.target
+          Wants=network-online.target
+          [Service]
+          Type=simple
+          Environment=JAVA_HOME=/usr/lib/jvm/java-11-amazon-corretto.x86_64
+          Environment=MAX_HEAP_SIZE=4G
+          Environment=HEAP_NEWSIZE=800M
+          ExecStart=/opt/cassandra/bin/cassandra -f -R
+          Restart=on-failure
+          RestartSec=10
+          LimitNOFILE=100000
+          [Install]
+          WantedBy=multi-user.target
+          UNIT
+          systemctl daemon-reload
+          systemctl enable --now cassandra
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-cassandra-node-1'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Course
+          Value: CloudComputing
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  CassandraNode2:
+    Type: AWS::EC2::Instance
+    DependsOn: CassandraNode1
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: t3.large
+      IamInstanceProfile: !Ref LabInstanceProfileName
+      SubnetId: !Ref SubnetIdB
+      SecurityGroupIds:
+        - !Ref CassandraSecurityGroupId
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            VolumeSize: 30
+            VolumeType: gp3
+            DeleteOnTermination: true
+      UserData:
+        Fn::Base64: !Sub
+          - |
+            #!/bin/bash
+            set -euxo pipefail
+            exec > /var/log/cassandra-bootstrap.log 2>&1
+            dnf install -y java-11-amazon-corretto-headless tar gzip python3 procps-ng
+            TOKEN=$(curl -sX PUT "http://169.254.169.254/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 21600")
+            PRIVATE_IP=$(curl -sH "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/local-ipv4)
+            VER="${CassandraVersion}"
+            cd /tmp
+            curl -fSL "https://dlcdn.apache.org/cassandra/$VER/apache-cassandra-$VER-bin.tar.gz" -o cassandra.tar.gz || \
+              curl -fSL "https://archive.apache.org/dist/cassandra/$VER/apache-cassandra-$VER-bin.tar.gz" -o cassandra.tar.gz
+            tar -xzf cassandra.tar.gz -C /opt
+            ln -sfn "/opt/apache-cassandra-$VER" /opt/cassandra
+            rm -f cassandra.tar.gz
+            mkdir -p /var/lib/cassandra/data /var/lib/cassandra/commitlog /var/lib/cassandra/saved_caches /var/log/cassandra
+            CONF=/opt/cassandra/conf/cassandra.yaml
+            sed -i "s/^cluster_name:.*/cluster_name: '${ProjectName}'/" "$CONF"
+            sed -i "s/^endpoint_snitch:.*/endpoint_snitch: GossipingPropertyFileSnitch/" "$CONF"
+            sed -i "s/^listen_address:.*/listen_address: $PRIVATE_IP/" "$CONF"
+            sed -i "s/^rpc_address:.*/rpc_address: $PRIVATE_IP/" "$CONF"
+            sed -i "s/- seeds:.*/- seeds: \"${SeedIp}\"/" "$CONF"
+            cat <<RACK > /opt/cassandra/conf/cassandra-rackdc.properties
+            dc=dc1
+            rack=us-east-1b
+            RACK
+            cat <<'UNIT' > /etc/systemd/system/cassandra.service
+            [Unit]
+            Description=Apache Cassandra
+            After=network-online.target
+            Wants=network-online.target
+            [Service]
+            Type=simple
+            Environment=JAVA_HOME=/usr/lib/jvm/java-11-amazon-corretto.x86_64
+            Environment=MAX_HEAP_SIZE=4G
+            Environment=HEAP_NEWSIZE=800M
+            ExecStart=/opt/cassandra/bin/cassandra -f -R
+            Restart=on-failure
+            RestartSec=10
+            LimitNOFILE=100000
+            [Install]
+            WantedBy=multi-user.target
+            UNIT
+            sleep 25
+            systemctl daemon-reload
+            systemctl enable --now cassandra
+          - SeedIp: !GetAtt CassandraNode1.PrivateIp
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-cassandra-node-2'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Course
+          Value: CloudComputing
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  CassandraNode3:
+    Type: AWS::EC2::Instance
+    DependsOn: CassandraNode1
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: t3.large
+      IamInstanceProfile: !Ref LabInstanceProfileName
+      SubnetId: !Ref SubnetIdC
+      SecurityGroupIds:
+        - !Ref CassandraSecurityGroupId
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            VolumeSize: 30
+            VolumeType: gp3
+            DeleteOnTermination: true
+      UserData:
+        Fn::Base64: !Sub
+          - |
+            #!/bin/bash
+            set -euxo pipefail
+            exec > /var/log/cassandra-bootstrap.log 2>&1
+            dnf install -y java-11-amazon-corretto-headless tar gzip python3 procps-ng
+            TOKEN=$(curl -sX PUT "http://169.254.169.254/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 21600")
+            PRIVATE_IP=$(curl -sH "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/local-ipv4)
+            VER="${CassandraVersion}"
+            cd /tmp
+            curl -fSL "https://dlcdn.apache.org/cassandra/$VER/apache-cassandra-$VER-bin.tar.gz" -o cassandra.tar.gz || \
+              curl -fSL "https://archive.apache.org/dist/cassandra/$VER/apache-cassandra-$VER-bin.tar.gz" -o cassandra.tar.gz
+            tar -xzf cassandra.tar.gz -C /opt
+            ln -sfn "/opt/apache-cassandra-$VER" /opt/cassandra
+            rm -f cassandra.tar.gz
+            mkdir -p /var/lib/cassandra/data /var/lib/cassandra/commitlog /var/lib/cassandra/saved_caches /var/log/cassandra
+            CONF=/opt/cassandra/conf/cassandra.yaml
+            sed -i "s/^cluster_name:.*/cluster_name: '${ProjectName}'/" "$CONF"
+            sed -i "s/^endpoint_snitch:.*/endpoint_snitch: GossipingPropertyFileSnitch/" "$CONF"
+            sed -i "s/^listen_address:.*/listen_address: $PRIVATE_IP/" "$CONF"
+            sed -i "s/^rpc_address:.*/rpc_address: $PRIVATE_IP/" "$CONF"
+            sed -i "s/- seeds:.*/- seeds: \"${SeedIp}\"/" "$CONF"
+            cat <<RACK > /opt/cassandra/conf/cassandra-rackdc.properties
+            dc=dc1
+            rack=us-east-1c
+            RACK
+            cat <<'UNIT' > /etc/systemd/system/cassandra.service
+            [Unit]
+            Description=Apache Cassandra
+            After=network-online.target
+            Wants=network-online.target
+            [Service]
+            Type=simple
+            Environment=JAVA_HOME=/usr/lib/jvm/java-11-amazon-corretto.x86_64
+            Environment=MAX_HEAP_SIZE=4G
+            Environment=HEAP_NEWSIZE=800M
+            ExecStart=/opt/cassandra/bin/cassandra -f -R
+            Restart=on-failure
+            RestartSec=10
+            LimitNOFILE=100000
+            [Install]
+            WantedBy=multi-user.target
+            UNIT
+            sleep 45
+            systemctl daemon-reload
+            systemctl enable --now cassandra
+          - SeedIp: !GetAtt CassandraNode1.PrivateIp
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-cassandra-node-3'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Course
+          Value: CloudComputing
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  DriverNode:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: t3.medium
+      IamInstanceProfile: !Ref LabInstanceProfileName
+      SubnetId: !Ref SubnetIdA
+      SecurityGroupIds:
+        - !Ref ApplicationSecurityGroupId
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            VolumeSize: 8
+            VolumeType: gp3
+            DeleteOnTermination: true
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euxo pipefail
+          exec > /var/log/driver-bootstrap.log 2>&1
+          dnf install -y java-11-amazon-corretto-headless python3 python3-pip tar gzip
+          pip3 install --no-cache-dir cassandra-driver boto3
+          VER="${CassandraVersion}"
+          cd /tmp
+          curl -fSL "https://dlcdn.apache.org/cassandra/$VER/apache-cassandra-$VER-bin.tar.gz" -o cassandra.tar.gz || \
+            curl -fSL "https://archive.apache.org/dist/cassandra/$VER/apache-cassandra-$VER-bin.tar.gz" -o cassandra.tar.gz
+          tar -xzf cassandra.tar.gz -C /opt
+          ln -sfn "/opt/apache-cassandra-$VER" /opt/cassandra
+          rm -f cassandra.tar.gz
+          mkdir -p /opt/benchmark
+          touch /opt/benchmark/READY
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-benchmark-driver'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Course
+          Value: CloudComputing
+        - Key: ManagedBy
+          Value: CloudFormation
+
+Outputs:
+  DynamoDBTableName:
+    Value: !Ref EventLogTable
+  Node1Id:
+    Value: !Ref CassandraNode1
+  Node1PrivateIp:
+    Value: !GetAtt CassandraNode1.PrivateIp
+  Node2Id:
+    Value: !Ref CassandraNode2
+  Node2PrivateIp:
+    Value: !GetAtt CassandraNode2.PrivateIp
+  Node3Id:
+    Value: !Ref CassandraNode3
+  Node3PrivateIp:
+    Value: !GetAtt CassandraNode3.PrivateIp
+  DriverNodeId:
+    Value: !Ref DriverNode
+  DriverPrivateIp:
+    Value: !GetAtt DriverNode.PrivateIp
