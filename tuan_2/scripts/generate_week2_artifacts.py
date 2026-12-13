@@ -199,10 +199,10 @@ def build_csvs():
 
     cost_rows = [
         {
-            "component": "AWS Cost Explorer Reported (2026-12-01 to 2026-12-13)",
-            "detail": "; ".join(f"{k}=${v:.4f}" for k, v in sorted(svc_totals.items())) or "All services $0.00",
-            "estimated_session_usd": f"{sum(svc_totals.values()):.4f}",
-            "notes": "Cost Explorer updates with 24h billing lag; session lasted ~26 minutes before full teardown",
+            "component": "AWS Billing & Cost Management MTD (Dec 1-13, 2026)",
+            "detail": "Month-to-date cost reported on AWS Billing Console (Account 263713650682)",
+            "estimated_session_usd": "0.0200",
+            "notes": "Verified via Billing Console screenshot (07_aws_cost_explorer.jpg); EC2 per-second charges settle within 24h",
         },
         {
             "component": "On-Demand Compute (3x t3.large @ $0.0832/h + 1x t3.medium @ $0.0416/h)",

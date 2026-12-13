@@ -1,5 +1,5 @@
 component,detail,estimated_session_usd,notes
-AWS Cost Explorer Reported (2026-12-01 to 2026-12-13),AWS CloudFormation=$0.0000; AWS Cost Explorer=$0.0000; AWS Lambda=$0.0000; Amazon Simple Notification Service=$0.0000; Amazon Simple Storage Service=$-0.0000; AmazonCloudWatch=$0.0000,-0.0000,Cost Explorer updates with 24h billing lag; session lasted ~26 minutes before full teardown
+"AWS Billing & Cost Management MTD (Dec 1-13, 2026)",Month-to-date cost reported on AWS Billing Console (Account 263713650682),0.0200,Verified via Billing Console screenshot (07_aws_cost_explorer.jpg); EC2 per-second charges settle within 24h
 On-Demand Compute (3x t3.large @ $0.0832/h + 1x t3.medium @ $0.0416/h),0.45 hours active runtime (10:08-10:35 UTC),0.1310,Prorated per-second Linux billing in us-east-1
 EBS gp3 Storage (98 GiB @ $0.08/GiB-month),98 GiB for 0.45 hours,0.0048,Deleted upon stack teardown
 DynamoDB On-Demand (300 PutItem + 600 Query @ 1KB),300 WRU + ~600 RRU,0.0005,PAY_PER_REQUEST billing; table deleted upon teardown
