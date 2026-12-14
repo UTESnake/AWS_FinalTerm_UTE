@@ -234,6 +234,47 @@ def build_csvs():
         list(cost_rows[0].keys()),
         cost_rows,
     )
+
+    # 6. Workload & Consistency Level Selection Guide (linking measured metrics to engineering decisions)
+    guide_rows = [
+        {
+            "workload_profile": "IoT Telemetry / Clickstream / Debug Logs (AP-first)",
+            "recommended_engine_and_cl": "Cassandra RF=3 (W=ONE, R=ONE)",
+            "measured_evidence": "Write mean 5.876ms (166.61 ops/s); Read mean 7.095ms; 2/3 nodes avail 100%",
+            "fault_tolerance": "Survives up to 2/3 node failures",
+            "consistency_guarantee": "Eventual (W+R=2 <= 3)",
+            "selection_rationale": "Lowest write latency and maximum write availability; brief eventual consistency window acceptable",
+        },
+        {
+            "workload_profile": "Business Audit Event-Log / Order State / Session Store (Balanced CP+HA)",
+            "recommended_engine_and_cl": "Cassandra RF=3 (W=QUORUM, R=QUORUM)",
+            "measured_evidence": "Write mean 8.249ms (+40.4% vs ONE); cassandra-stress 1891 W / 2363 R op/s; 2/3 nodes avail 100%",
+            "fault_tolerance": "Survives 1/3 node (1 AZ) failure or rolling maintenance",
+            "consistency_guarantee": "Strong (W+R=4 > 3)",
+            "selection_rationale": "Production default: prevents stale reads while tolerating single-AZ outage without downtime",
+        },
+        {
+            "workload_profile": "Strict All-Replica Sync / Read-Heavy Reference (Fragile Write Path)",
+            "recommended_engine_and_cl": "Cassandra RF=3 (CL=ALL or W=ALL/R=ONE)",
+            "measured_evidence": "Healthy Write 7.750ms; Degraded 2/3 nodes avail 0.0% (200/200 fail-fast Unavailable in ~3.8ms)",
+            "fault_tolerance": "0 node failures tolerated on ALL path (p^3 cluster availability)",
+            "consistency_guarantee": "Strong (W+R >= 4 > 3)",
+            "selection_rationale": "Avoid CL=ALL for 24/7 online writes; Hinted Handoff does not count toward ALL acknowledgements",
+        },
+        {
+            "workload_profile": "Spiky Serverless Microservices / Strict Tail-Latency SLA (<10ms p99)",
+            "recommended_engine_and_cl": "Amazon DynamoDB (PAY_PER_REQUEST, STRONG_READ / EVENTUAL_READ)",
+            "measured_evidence": "PutItem mean 6.862ms; STRONG_READ mean 4.749ms, p99=6.658ms (209.99 ops/s)",
+            "fault_tolerance": "AWS managed multi-AZ quorum & transparent storage node replacement",
+            "consistency_guarantee": "Durable quorum write; tunable Eventual or Strong Read",
+            "selection_rationale": "Zero cluster ops overhead (no JVM GC/repair/compaction) and 3x tighter read p99 than t3.large Cassandra",
+        },
+    ]
+    write_csv(
+        CSV_DIR / "week2_workload_consistency_guide.csv",
+        list(guide_rows[0].keys()),
+        guide_rows,
+    )
     return healthy, degraded, stress_rows
 
 

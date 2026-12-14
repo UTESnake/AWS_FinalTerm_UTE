@@ -130,6 +130,12 @@ class TestWeek2Cluster(unittest.TestCase):
             p = SCREENSHOT_W2_DIR / name
             self.assertTrue(p.exists() and p.stat().st_size > 1000, f"Missing or empty screenshot: {name}")
 
+        analysis_doc = REPO_ROOT / "tuan_2" / "docs" / "CONSISTENCY_AND_WORKLOAD_ANALYSIS.md"
+        self.assertTrue(analysis_doc.exists() and analysis_doc.stat().st_size > 2000)
+        with (CSV_W2_DIR / "week2_workload_consistency_guide.csv").open("r", encoding="utf-8") as f:
+            grows = list(csv.DictReader(f))
+        self.assertEqual(len(grows), 4)
+
 
 if __name__ == "__main__":
     unittest.main()
