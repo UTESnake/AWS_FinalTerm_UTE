@@ -199,10 +199,16 @@ def build_csvs():
 
     cost_rows = [
         {
-            "component": "AWS Billing & Cost Management MTD (Dec 1-13, 2026)",
-            "detail": "Month-to-date cost reported on AWS Billing Console (Account 263713650682)",
+            "component": "AWS Academy Learner Lab Final Settled Budget (2026-12-14)",
+            "detail": "Vocareum Learner Lab status: AWS Stopped (red), Used $0.2 of $50.00",
+            "estimated_session_usd": "0.2000",
+            "notes": "Verified post-24h billing settlement (08_learner_lab_final_cost.png); rounds ~$0.156 cumulative usage to 1 decimal ($0.2)",
+        },
+        {
+            "component": "AWS Billing & Cost Management MTD Snapshot (2026-12-13)",
+            "detail": "Month-to-date cost on AWS Billing Console right after teardown (Account 263713650682)",
             "estimated_session_usd": "0.0200",
-            "notes": "Verified via Billing Console screenshot (07_aws_cost_explorer.jpg); EC2 per-second charges settle within 24h",
+            "notes": "Pre-settlement Console snapshot (07_aws_cost_explorer.jpg) prior to Week 2 EC2 per-second billing sync",
         },
         {
             "component": "On-Demand Compute (3x t3.large @ $0.0832/h + 1x t3.medium @ $0.0416/h)",

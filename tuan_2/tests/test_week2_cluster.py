@@ -124,6 +124,7 @@ class TestWeek2Cluster(unittest.TestCase):
             "05_cfn_week2_delete_complete.png",
             "06_cfn_active_stacks.png",
             "07_aws_cost_explorer.jpg",
+            "08_learner_lab_final_cost.png",
         ]
         for name in expected_shots:
             p = SCREENSHOT_W2_DIR / name
