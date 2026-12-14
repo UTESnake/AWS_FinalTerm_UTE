@@ -2,7 +2,7 @@
 
 **Huỳnh Hồng Thủy (`24110345`)**, **Phạm Uyên Thư (`24110348`)** — Học phần Điện toán đám mây (Cloud Computing Đợt 2, HK1 2026–2027). GVHD: **ThS. Huỳnh Xuân Phụng**.
 
-[Báo cáo thực nghiệm Tuần 2](docs/FINAL_REPORT.md) · [Báo cáo Tổng hợp](../BAO_CAO.md) · [Tổng quan dự án](../README.md) · [Kiến trúc & Mạng 3 AZ](../docs/architecture.md) · [Mô hình dữ liệu & CAP](../docs/data-modeling-and-cap.md) · [Danh mục minh chứng](../docs/EVIDENCE_INDEX.md)
+[Báo cáo thực nghiệm Tuần 2](docs/FINAL_REPORT.md) · [Phân tích chuyên sâu CL & Workload](docs/CONSISTENCY_AND_WORKLOAD_ANALYSIS.md) · [Báo cáo Tổng hợp](../BAO_CAO.md) · [Tổng quan dự án](../README.md) · [Kiến trúc & Mạng 3 AZ](../docs/architecture.md) · [Mô hình dữ liệu & CAP](../docs/data-modeling-and-cap.md) · [Danh mục minh chứng](../docs/EVIDENCE_INDEX.md)
 
 ## Mục tiêu và phần đã thực hiện trong Tuần 2
 
@@ -50,7 +50,19 @@ Phiên thực nghiệm ngày **`13/12/2026` (`17:08–17:36 UTC+7`)** trên tài
 
 ![Chi phí thực tế cuối cùng Used $0.2 of $50 trên AWS Academy Learner Lab](results/screenshots/08_learner_lab_final_cost.png)
 
-## Năm bảng CSV, dữ liệu raw và bốn biểu đồ đầy đủ của Tuần 2
+## Phân tích cơ chế thất bại của `CL=ALL` và ý nghĩa chọn Consistency Level theo Workload
+
+Chi tiết phân tích kỹ thuật xem tại **[docs/CONSISTENCY_AND_WORKLOAD_ANALYSIS.md](docs/CONSISTENCY_AND_WORKLOAD_ANALYSIS.md)**:
+
+- **Vì sao `CL=ALL` sập 100% (`Unavailable`) chỉ trong `~3,8 ms/op` khi mất 1 node?** Với `RF=3` (`NetworkTopologyStrategy`, `dc1=3`), mỗi phân vùng đặt đúng 1 bản sao tại mỗi AZ. Khi Node 3 (`us-east-1c`) bị dừng và Gossip đánh dấu `DN`, Coordinator kiểm tra thấy `alive_replicas (2) < required (3)` nên **từ chối ngay lập tức (*fail-fast `UnavailableException`*)** mà không gửi gói tin mạng hay chờ timeout. Cơ chế *Hinted Handoff* không được tính vào số xác nhận (`ack`) của `CL=ALL`, khiến độ sẵn sàng toàn cụm giảm theo $p^3$ (mất bất kỳ 1 node bảo trì hay sự cố AZ nào cũng làm ngừng toàn bộ truy vấn `ALL`).
+- **Vì sao `CL=QUORUM` là cấu hình chuẩn cho Production?** Yêu cầu `2/3` bản sao giúp cụm chịu được sự cố mất trọn **1 AZ** (`200/200` thành công) đồng thời bảo toàn giao thoa **$W + R = 4 > 3$** (không đọc phải dữ liệu cũ). Cái giá phải trả trên cụm khỏe là độ trễ ghi đơn luồng tăng `+40,4%` so với `CL=ONE` (`8,249 ms` so với `5,876 ms`), và khi đang chạy suy giảm `2/3` nodes thì cụm không còn biên dự phòng nếu hỏng thêm node thứ hai.
+- **Quy tắc chọn cấu hình cho từng Workload thực tế:**
+  - *Telemetry / IoT / Clickstream (ưu tiên tốc độ & chịu lỗi tối đa):* **Cassandra `CL=ONE`** (`5,876 ms`, chịu mất tới `2/3` nodes, chấp nhận eventual consistency ngắn).
+  - *Audit Event-Log / Order State / Session (nhất quán mạnh + uptime 24/7):* **Cassandra `CL=QUORUM`** (`1.891` write / `2.363` read `op/s` ở 16 luồng, chịu mất `1/3` node).
+  - *Không dùng `CL=ALL` cho luồng ghi trực tuyến 24/7* vì triệt tiêu khả năng chịu lỗi của cụm phân tán.
+  - *Microservices tải thất thường (spiky) hoặc cần SLA độ trễ đuôi hẹp (`p99 < 10 ms`) không tốn công vận hành:* **Amazon DynamoDB** (`STRONG_READ` `p99 = 6,658 ms` ổn định hơn gấp 3 lần so với `20,141 ms` của Cassandra `t3.large`, không lo JVM GC / `nodetool repair`).
+
+## Sáu bảng CSV, dữ liệu raw và bốn biểu đồ đầy đủ của Tuần 2
 
 | Tệp CSV nguồn | Quy mô | Nội dung đối chiếu |
 | --- | --- | --- |
@@ -59,6 +71,7 @@ Phiên thực nghiệm ngày **`13/12/2026` (`17:08–17:36 UTC+7`)** trên tài
 | [week2_consistency_availability_matrix.csv](docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_consistency_availability_matrix.csv) | 6 dòng | Ma trận đối chiếu tính sẵn sàng và độ trễ giữa trạng thái `3/3` node khỏe và `2/3` node khi dừng Node 3 |
 | [week2_cluster_inventory.csv](docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_cluster_inventory.csv) | 5 dòng | Danh mục 4 EC2 instances (`i-0c18...`, `i-0391...`, `i-0b23...`, `i-018c...`) + bảng DynamoDB, IP nội bộ, AZ, quota và trạng thái sau teardown |
 | [week2_cost_summary.csv](docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_cost_summary.csv) | 5 dòng | Chi phí chốt cuối trên AWS Academy Learner Lab (**`Used $0.2 of $50`**), Billing Console (`$0.02`) và phân rã phiên chạy cụm ~27 phút (`~0,136 USD`) |
+| [week2_workload_consistency_guide.csv](docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_workload_consistency_guide.csv) | 4 dòng | Ma trận khuyến nghị chọn Consistency Level (`ONE`/`QUORUM`/`ALL`) & DynamoDB theo từng nhóm workload kèm dẫn chứng số đo |
 
 Dữ liệu thô từng thao tác và log gốc lưu tại [results/healthy/](results/healthy/) (`2.700` dòng raw + 2 log `cassandra-stress`) và [results/degraded/](results/degraded/) (`1.200` dòng raw). [Bốn biểu đồ PNG](results/charts/) và [tám ảnh chụp AWS Console & Learner Lab](results/screenshots/) được nhúng trực tiếp trong báo cáo.
 

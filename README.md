@@ -207,8 +207,16 @@ Khi dừng EC2 instance Node 3 (`i-0b2377c1e7be24970`, `10.20.30.32` tại `us-e
 
 *Hình 10. Ảnh chụp AWS S3 Console tại `week2/degraded/` (`December 13, 2026, 17:33:02 UTC+07:00`) chứng minh dữ liệu đo khi dừng Node 3 được đồng bộ trực tiếp lên kho minh chứng.*
 
-- [Trang hồ sơ Tuần 2](tuan_2/README.md) và [Báo cáo thực nghiệm Tuần 2](tuan_2/docs/FINAL_REPORT.md) tổng hợp chi tiết kết quả đo mới của Tuần 2.
-- [Năm bảng CSV Tuần 2](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/) và [bốn biểu đồ PNG](tuan_2/results/charts/) có thể kiểm tra chéo trực tiếp với các tệp raw CSV.
+**Phân tích kỹ thuật từ thực nghiệm tắt 1 node & ý nghĩa chọn Consistency Level theo Workload** *(tài liệu chuyên sâu: [CONSISTENCY_AND_WORKLOAD_ANALYSIS.md](tuan_2/docs/CONSISTENCY_AND_WORKLOAD_ANALYSIS.md) · [week2_workload_consistency_guide.csv](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_workload_consistency_guide.csv))*:
+- **Cơ chế vì sao `CL = ALL` thất bại 100% chỉ trong `~3,8 ms/op`:** Với `NetworkTopologyStrategy(dc1=3)`, mỗi phân vùng đặt 3 bản sao trên 3 AZ. Khi Node 3 bị dừng và Gossip đánh dấu `DN`, Coordinator thấy `alive_replicas (2) < required (3)` nên **từ chối ngay tại bước tiền kiểm tra (*fail-fast `UnavailableException`*)** mà không chờ hết timeout mạng. Cơ chế *Hinted Handoff* không được tính là `ack` hợp lệ cho mức nhất quán hiện hành, khiến độ sẵn sàng của `CL = ALL` suy giảm theo $p^3$ (kém bền vững hơn cả 1 máy đơn lẻ).
+- **Ý nghĩa chọn Consistency Level & hệ CSDL cho từng Workload:**
+  1. *IoT Telemetry / Clickstream / Debug Logs (tải ghi cao, ưu tiên AP):* Chọn **Cassandra `CL = ONE`** — đạt độ trễ ghi thấp nhất (`5,876 ms`) và chịu được mất tới **2/3 nodes**, chấp nhận cửa sổ nhất quán cuối cùng ngắn.
+  2. *Audit Event-Log / Trạng thái đơn hàng / Session Store (cần nhất quán mạnh + uptime 24/7):* Chọn **Cassandra `CL = QUORUM`** — đánh đổi `+40,4%` độ trễ đơn luồng so với `ONE` để bảo đảm $W + R = 4 > 3$ (không đọc dữ liệu cũ) mà vẫn chịu được sự cố mất trọn **1 AZ** hoặc bảo trì rolling restart (`100%` sẵn sàng).
+  3. *Không dùng `CL = ALL` cho luồng ghi trực tuyến 24/7:* Chỉ cân nhắc trong kiểm tra đối soát đặc biệt hoặc mô hình đọc cực nhiều/ghi hiếm (`W=ALL, R=ONE`) khi chấp nhận ngừng ghi lúc bất kỳ node nào bảo trì.
+  4. *Microservices tải biến thiên (*spiky*) hoặc cần SLA độ trễ đuôi chặt (`p99 < 10 ms`):* Chọn **Amazon DynamoDB** (`STRONG_READ` đạt `p99 = 6,658 ms` ổn định hơn gấp 3 lần so với `20,141 ms` của Cassandra `t3.large`, không tốn công vận hành JVM GC / `nodetool repair`).
+
+- [Trang hồ sơ Tuần 2](tuan_2/README.md), [Báo cáo thực nghiệm Tuần 2](tuan_2/docs/FINAL_REPORT.md) và [Phân tích chuyên sâu CL & Workload](tuan_2/docs/CONSISTENCY_AND_WORKLOAD_ANALYSIS.md) tổng hợp chi tiết kết quả đo và phân tích kiến trúc của Tuần 2.
+- [Sáu bảng CSV Tuần 2](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/) và [bốn biểu đồ PNG](tuan_2/results/charts/) có thể kiểm tra chéo trực tiếp với các tệp raw CSV.
 - Worklog Tuần 2 ghi nhận **9,0 giờ** cho sinh viên Huỳnh Hồng Thủy (`24110345`) và **9,0 giờ** cho sinh viên Phạm Uyên Thư (`24110348`), tổng cộng **18,0 giờ**.
 
 ### Truy vết hình, bảng và dữ liệu gốc

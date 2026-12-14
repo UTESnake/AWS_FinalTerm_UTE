@@ -102,9 +102,18 @@ Nhóm chủ động dừng EC2 instance **Node 3 (`i-0b2377c1e7be24970`, `10.20.
 
 *Hình 6. Minh chứng AWS S3 Console tại `week2/degraded/` (`December 13, 2026, 17:33:02 UTC+07:00`) xác nhận tệp kết quả thô (`65,5 KB`) và bản tóm tắt (`786 B`) của đợt kiểm thử mất 1 node được tải trực tiếp từ cụm lên S3.*
 
-**Kết luận thực nghiệm CAP:**
-- Khi mất 1/3 node (tương đương mất trọn 1 Availability Zone), **`CL=QUORUM`** ($W=2, R=2, W+R=4 > 3$) bảo toàn đồng thời **tính nhất quán mạnh** và **100% tính sẵn sàng** cả hai chiều đọc/ghi.
-- **`CL=ALL`** ($W=3$ hoặc $R=3$) từ chối toàn bộ yêu cầu (`UnavailableException` 100%) ngay khi 1 node ngừng phản hồi.
+**Phân tích chuyên sâu cơ chế thất bại của `CL=ALL` và động lực học Quorum** *(chi tiết tại [CONSISTENCY_AND_WORKLOAD_ANALYSIS.md](CONSISTENCY_AND_WORKLOAD_ANALYSIS.md))*:
+1. **Vì sao `CL=ALL` thất bại 100% (`Unavailable`) chỉ trong `~3,8 ms/yêu cầu`?**
+   - Với `NetworkTopologyStrategy` (`dc1 = 3`), mọi khóa phân vùng đều ánh xạ cố định vào đủ **3 node trên 3 AZ** (`1a`, `1b`, `1c`). Khi Node 3 (`10.20.30.32`, `us-east-1c`) bị dừng và bộ phát hiện lỗi **Phi Accrual Failure Detector** (Gossip) đánh dấu `DN`, Coordinator trên Node 1/Node 2 thực hiện bước **tiền kiểm tra tính sẵn sàng (*fail-fast availability check*)** ngay trong bộ nhớ: thấy `alive_replicas = 2 < required_replicas = 3`, Coordinator lập tức trả mã lỗi **`UnavailableException`** (`0,773s / 200 write ≈ 3,86 ms/op`) mà không phát gói tin mạng và không chờ hết `write_request_timeout_in_ms`.
+   - Cơ chế **Hinted Handoff** (lưu tạm bản ghi hộ node đang `DN`) **không được tính là một xác nhận (`ack`) hợp lệ** cho Consistency Level của request hiện tại. Do đó `CL=ALL` khiến độ sẵn sàng của cụm suy giảm theo tích xác suất $A_{\text{ALL}} = p^3$ — kém an toàn hơn cả chạy 1 máy chủ đơn lẻ vì chỉ cần 1 node bảo trì hoặc lỗi mạng là toàn bộ luồng `ALL` ngừng hoạt động.
+2. **Vì sao `CL=QUORUM` là điểm cân bằng tối ưu khi mất 1 AZ (và vì sao độ trễ giảm nhẹ ở `2/3` nodes)?**
+   - `CL=QUORUM` yêu cầu $\lfloor 3/2 \rfloor + 1 = 2$ replica. Khi còn `2/3` node sống, cụm vừa đạt **100% thành công** ($W=2 \le 2, R=2 \le 2$), vừa giữ nguyên bất đẳng thức giao thoa **$W + R = 4 > 3$** (tập đọc luôn giao tập ghi tại ít nhất 1 node chứa bản cập nhật mới nhất, không bao giờ xảy ra *stale read*).
+   - Độ trễ trung bình của `QUORUM` ở đợt `2/3` nodes (`~4,6 ms`) thấp hơn đợt `3/3` nodes (`8,2–9,6 ms`) là do JVM JIT và OS Page Cache trên 2 node còn sống đã được làm nóng sau `10.000` lượt `cassandra-stress`, cộng với việc Coordinator chỉ giao tiếp giữa 2 AZ `1a ↔ 1b`. Tuy nhiên lúc này cụm **không còn biên dự phòng lỗi** (mất thêm 1 node nữa `QUORUM` sẽ sập về `0%`) và phải gánh I/O lưu *hints* cho Node 3.
+3. **Ý nghĩa khi lựa chọn Consistency Level & dịch vụ cho từng loại Workload ([week2_workload_consistency_guide.csv](Bao_cao_tuan_2_CSV_24110345_24110348/week2_workload_consistency_guide.csv)):**
+   - **Workload ưu tiên thông lượng & chịu lỗi cực đại (`IoT telemetry`, `clickstream`, `debug logs`):** Chọn **Cassandra `W=ONE, R=ONE`** — đạt độ trễ ghi thấp nhất (`5,876 ms`) và chịu được mất tới **2/3 nodes**, chấp nhận trễ đồng bộ vài mili-giây ($W+R = 2 \le 3$).
+   - **Workload nghiệp vụ cần nhất quán mạnh + hoạt động liên tục 24/7 (`audit event-log`, `trạng thái đơn hàng`, `session store`):** Chọn **Cassandra `W=QUORUM, R=QUORUM`** (hoặc `LOCAL_QUORUM`) — chấp nhận đánh đổi `+40,4%` độ trễ ghi so với `ONE` để loại bỏ *stale read* mà vẫn chịu được sự cố đứt trọn **1 AZ** hoặc bảo trì rolling upgrade.
+   - **Tránh dùng `CL=ALL` cho luồng ghi trực tuyến Production:** Chỉ dùng trong tác vụ kiểm tra đồng bộ đặc thù hoặc mô hình đọc cực nhiều/ghi rất ít (`W=ALL, R=ONE`) khi hệ thống chấp nhận khóa ghi lúc có node bảo trì.
+   - **Workload Serverless tải biến thiên (*spiky*) hoặc yêu cầu SLA độ trễ đuôi chặt (`p99 < 10 ms`):** Chọn **Amazon DynamoDB** (`STRONG_READ` đạt `p99 = 6,658 ms` so với `20,141 ms` của Cassandra `QUORUM`, không tốn công quản trị JVM GC / `nodetool repair` / compaction); ngược lại chọn **Cassandra trên EC2 (`TWCS`)** khi tải ghi cường độ cao duy trì liên tục 24/7 cần tối ưu chi phí theo hạ tầng cố định và kiểm soát sâu tầng lưu trữ.
 
 ---
 
@@ -153,4 +162,6 @@ Danh mục tệp dữ liệu đối chiếu:
 - [week2_consistency_availability_matrix.csv](Bao_cao_tuan_2_CSV_24110345_24110348/week2_consistency_availability_matrix.csv) — Ma trận sẵn sàng `3/3` healthy vs `2/3` degraded
 - [week2_cluster_inventory.csv](Bao_cao_tuan_2_CSV_24110345_24110348/week2_cluster_inventory.csv) — Cấu hình 4 máy EC2 + bảng DynamoDB và trạng thái sau teardown
 - [week2_cost_summary.csv](Bao_cao_tuan_2_CSV_24110345_24110348/week2_cost_summary.csv) — Dữ liệu Cost Explorer và phân rã chi phí phiên thực nghiệm
+- [week2_workload_consistency_guide.csv](Bao_cao_tuan_2_CSV_24110345_24110348/week2_workload_consistency_guide.csv) — Bảng hướng dẫn chọn Consistency Level & dịch vụ theo từng nhóm workload từ số đo thực tế
+- [CONSISTENCY_AND_WORKLOAD_ANALYSIS.md](CONSISTENCY_AND_WORKLOAD_ANALYSIS.md) — Tài liệu phân tích chuyên sâu cơ chế `UnavailableException` của `CL=ALL`, động lực học Quorum và đánh đổi kiến trúc
 - [worklog.csv](../worklog.csv) — Nhật ký giờ công chuẩn hóa Tuần 2
