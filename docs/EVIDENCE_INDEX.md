@@ -18,7 +18,7 @@ Danh mục này kết nối báo cáo với mã hạ tầng CloudFormation, kế
 | **Stack CloudFormation Tuần 1** | **19/19** tài nguyên `UPDATE_COMPLETE` | Đọc trực tiếp từ `us-east-1`, Account `263713650682`, tag `Owner=24110345-24110348` |
 | **Kiểm chứng tự động AWS Tuần 1** | **14/14** check CLI (`verify.ps1`) & **16/16** check E2E Boto3 | Kiểm tra VPC 3 AZ, SG không mở `0.0.0.0/0`, IAM `LabRole`, S3 SHA-256, CloudWatch Logs và Cost Explorer |
 | **Cụm thực nghiệm Tuần 2** | **3 × `t3.large`** (Cassandra `4.1.7` `RF=3`) + **1 × `t3.medium`** + **DynamoDB** | `8/8 vCPU`, `98/100 GiB EBS gp3`; `cassandra-stress` `CL=QUORUM`: `1.891` write / `2.363` read op/s; tắt 1 node: `QUORUM 100%`, `ALL 0%` |
-| **Bộ CSV, Biểu đồ & Ảnh Console** | **18 tệp CSV** + **10 biểu đồ PNG** + **7 ảnh Console Tuần 2** | Toàn bộ 18 tệp CSV khớp mã băm `SHA-256` tại [docs/csv_catalog.csv](csv_catalog.csv); xác nhận teardown `DELETE_COMPLETE` & Billing `$0.02` MTD |
+| **Bộ CSV, Biểu đồ & Ảnh Console** | **18 tệp CSV** + **10 biểu đồ PNG** + **8 ảnh minh chứng Tuần 2** | Toàn bộ 18 tệp CSV khớp mã băm `SHA-256` tại [docs/csv_catalog.csv](csv_catalog.csv); xác nhận teardown `DELETE_COMPLETE`, `End Lab` & chi phí cuối `Used $0.2 of $50` |
 | **Nhật ký giờ công Tuần 1–2** | **36,5 giờ** (Tuần 1: `18,5h`; Tuần 2: `18,0h`) | Đạt yêu cầu `≥ 8,0 giờ/sinh viên/tuần`, gắn từng đầu việc với tệp sản phẩm trong repository |
 
 ## 2. Minh chứng đầy đủ của Tuần 1
@@ -63,7 +63,7 @@ Danh mục này kết nối báo cáo với mã hạ tầng CloudFormation, kế
 - **Năm bảng CSV tổng hợp kết quả Tuần 2:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348](https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348).
 - **Dữ liệu raw từng thao tác và log `cassandra-stress` (`healthy/` & `degraded/`):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_2/results](https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_2/results).
 - **Bốn biểu đồ phân tích thực nghiệm PNG Tuần 2:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_2/results/charts](https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_2/results/charts).
-- **Bảy ảnh chụp AWS Console (S3, Teardown EC2/DynamoDB/CFN & Billing `$0.02`):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_2/results/screenshots](https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_2/results/screenshots).
+- **Tám ảnh chụp AWS Console & Learner Lab (`Used $0.2 of $50`):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_2/results/screenshots](https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_2/results/screenshots).
 - **Nhật ký và phân công Tuần 2 (18,0 giờ):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_2/docs/WORKLOG.md](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_2/docs/WORKLOG.md).
 
 ## 4. Kiểm thử tự động và quy trình CI

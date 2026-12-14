@@ -28,7 +28,7 @@
 | Benchmark `cassandra-stress` (`CL=QUORUM`) | `5.000` partitions, `16` threads: **WRITE đạt `1.891 op/s`** (`mean 5.5 ms`, `p95 11.9 ms`, `0` lỗi); **READ đạt `2.363 op/s`** (`mean 5.1 ms`, `p95 11.1 ms`, `0` lỗi) | [Stress CSV](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_cassandra_stress_summary.csv) · [Biểu đồ Stress](tuan_2/results/charts/04_cassandra_stress_quorum.png) |
 | Thử nghiệm tắt 1 Node (`2/3` nodes) | Dừng EC2 Node 3 (`i-0b2377c1e7be24970` → `DN`): `CL=ONE` **100%** (`200/200`), `CL=QUORUM` **100%** (`200/200`, giữ nhất quán mạnh $2+2>3$), `CL=ALL` **0%** (`Unavailable`) | [CAP Matrix CSV](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_consistency_availability_matrix.csv) · [Biểu đồ CAP](tuan_2/results/charts/03_node_failure_availability_cap.png) |
 | Kho minh chứng S3 & Toàn vẹn SHA-256 | Bucket bật `AES256`, `Versioning`, `BPA 4/4`, `HTTPS-only`; đồng bộ raw CSV & log trực tiếp từ cụm EC2 lên `week1/` và `week2/`; kiểm toán **18 tệp CSV khớp SHA-256** | [csv_catalog.csv](docs/csv_catalog.csv) · [Ảnh S3 Console](tuan_2/results/screenshots/01_s3_week2_healthy.jpg) |
-| Chi phí FinOps & Teardown cuối phiên | Xóa sạch `cassandra-dynamodb-week2` (`DELETE_COMPLETE`, `0` EC2, `0` DynamoDB còn lại); AWS Billing Console ghi nhận **Month-to-date `$0.02 USD`** (ước tính phiên ~27 phút `~$0.136 USD`) | [Cost CSV](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_cost_summary.csv) · [Ảnh Billing Console](tuan_2/results/screenshots/07_aws_cost_explorer.jpg) |
+| Chi phí FinOps & Teardown cuối phiên | Xóa sạch `cassandra-dynamodb-week2` (`DELETE_COMPLETE`, `0` EC2, `0` DynamoDB); đối soát cuối trên Learner Lab sau khi End Lab (`AWS 🔴`) xác nhận **`Used $0.2 of $50`** (khớp `$0.02` trước phiên + `~$0.136` phiên cụm ~27 phút ≈ `$0.16` làm tròn `$0.2`) | [Cost CSV](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_cost_summary.csv) · [Ảnh chi phí cuối](tuan_2/results/screenshots/08_learner_lab_final_cost.png) |
 | Hồ sơ bàn giao & Giờ công | Báo cáo riêng từng tuần (báo cáo Tuần 2 viết hoàn toàn từ số đo thực nghiệm mới) và **36,5 giờ công đã xác nhận** (Tuần 1: `18,5h`; Tuần 2: `18,0h`) | [Báo cáo Tuần 2](tuan_2/docs/FINAL_REPORT.md) · [Worklog](docs/WORKLOG.md) |
 
 Ba điểm vào để đọc hồ sơ: **[Tổng kết toàn đồ án](BAO_CAO.md)** · **[Báo cáo thực nghiệm Tuần 2](tuan_2/docs/FINAL_REPORT.md)** · **[Báo cáo nền tảng Tuần 1](tuan_1/docs/FINAL_REPORT.md)**.
@@ -42,7 +42,7 @@ Ba điểm vào để đọc hồ sơ: **[Tổng kết toàn đồ án](BAO_CAO.
 | Hồ sơ Tuần 1 | [Trang Tuần 1](tuan_1/README.md) · [Báo cáo nền tảng 5 chương](tuan_1/docs/FINAL_REPORT.md) · [Template 19 tài nguyên](tuan_1/infrastructure/week1-foundation.yaml) · [Tóm tắt triển khai](tuan_1/results/DEPLOYMENT.md) |
 | CSV và hình Tuần 1 | [Sáu CSV báo cáo Tuần 1](tuan_1/docs/Bao_cao_tuan_1_CSV_24110345_24110348/) · [Sáu biểu đồ PNG](tuan_1/results/charts/) · [14/14 CLI JSON](tuan_1/results/week1-live-verification.json) · [16/16 S3/CW JSON](tuan_1/results/week1-s3-cw-evidence.json) |
 | Hồ sơ Tuần 2 | [Trang Tuần 2](tuan_2/README.md) · [Báo cáo thực nghiệm Tuần 2](tuan_2/docs/FINAL_REPORT.md) · [Template cụm 3×t3.large + 1×t3.medium](tuan_2/infrastructure/week2-cluster.yaml) · [Script benchmark](tuan_2/scripts/run_benchmark.py) |
-| CSV và hình Tuần 2 | [Năm CSV kết quả Tuần 2](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/) · [Bốn biểu đồ PNG](tuan_2/results/charts/) · [Raw & log cassandra-stress](tuan_2/results/healthy/) · [Raw tắt 1 node](tuan_2/results/degraded/) · [Bảy ảnh Console](tuan_2/results/screenshots/) |
+| CSV và hình Tuần 2 | [Năm CSV kết quả Tuần 2](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/) · [Bốn biểu đồ PNG](tuan_2/results/charts/) · [Raw & log cassandra-stress](tuan_2/results/healthy/) · [Raw tắt 1 node](tuan_2/results/degraded/) · [Tám ảnh minh chứng](tuan_2/results/screenshots/) |
 | Phân công và thời gian | [Worklog tổng hợp các tuần](docs/WORKLOG.md) · [CSV giờ công Tuần 1–2 đã xác nhận](worklog.csv) · [Worklog Tuần 1](tuan_1/worklog.csv) · [Worklog Tuần 2](tuan_2/worklog.csv) |
 | Kiến trúc và mô hình dữ liệu | [Sơ đồ kiến trúc 3 AZ](docs/architecture.md) · [Mô hình dữ liệu theo truy vấn & toán học Quorum](docs/data-modeling-and-cap.md) · [CQL Schema](tuan_1/infrastructure/cassandra-schema.cql) · [DynamoDB Schema](tuan_1/infrastructure/dynamodb-eventlog-schema.json) |
 | Mã nguồn và vận hành | [Hướng dẫn đọc mã nguồn](docs/source-guide.md) · [Cấu trúc repository](docs/repository-layout.md) · [Vận hành & quản lý phiên Lab](docs/operation.md) · [Danh mục CSV và SHA-256](docs/csv_catalog.csv) |
@@ -217,7 +217,7 @@ Khi dừng EC2 instance Node 3 (`i-0b2377c1e7be24970`, `10.20.30.32` tại `us-e
 | --- | --- | --- |
 | Xem dữ liệu raw / kiểm chứng AWS | [week1-live-verification.json](tuan_1/results/week1-live-verification.json) · [week1-s3-cw-evidence.json](tuan_1/results/week1-s3-cw-evidence.json) | [2.700 dòng raw 3/3 nodes](tuan_2/results/healthy/results_healthy_3_nodes_raw.csv) · [1.200 dòng raw 2/3 nodes](tuan_2/results/degraded/results_degraded_2_nodes_raw.csv) · [Log cassandra-stress](tuan_2/results/healthy/stress_write_quorum.log) |
 | Xem số liệu tổng hợp CSV | [Sáu CSV báo cáo Tuần 1](tuan_1/docs/Bao_cao_tuan_1_CSV_24110345_24110348/) | [Năm CSV kết quả Tuần 2](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/) |
-| Xem biểu đồ và ảnh Console | [Sáu biểu đồ & ảnh S3 Tuần 1](tuan_1/results/charts/) · [Manifest hình](tuan_1/results/charts/week1_chart_manifest.json) | [Bốn biểu đồ thực nghiệm](tuan_2/results/charts/) · [Bảy ảnh AWS Console](tuan_2/results/screenshots/) |
+| Xem biểu đồ và ảnh Console | [Sáu biểu đồ & ảnh S3 Tuần 1](tuan_1/results/charts/) · [Manifest hình](tuan_1/results/charts/week1_chart_manifest.json) | [Bốn biểu đồ thực nghiệm](tuan_2/results/charts/) · [Tám ảnh Console & Learner Lab](tuan_2/results/screenshots/) |
 | Kiểm tra toàn vẹn số dòng & SHA-256 | [docs/csv_catalog.csv](docs/csv_catalog.csv) | [docs/csv_catalog.csv](docs/csv_catalog.csv) |
 | Đọc báo cáo giải thích đầy đủ | [Báo cáo Tuần 1](tuan_1/docs/FINAL_REPORT.md) | [Báo cáo Tuần 2](tuan_2/docs/FINAL_REPORT.md) |
 
@@ -234,9 +234,9 @@ Khi dừng EC2 instance Node 3 (`i-0b2377c1e7be24970`, `10.20.30.32` tại `us-e
 
 *Hình 12. EC2 Console xác nhận cả 4 máy ảo (`3 × t3.large` + `1 × t3.medium`) đã `Terminated` và bảng DynamoDB đã xóa về `Tables (0)` ([04_dynamodb_tables_0.png](tuan_2/results/screenshots/04_dynamodb_tables_0.png)).*
 
-![Màn hình AWS Billing and Cost Management cuối phiên Tuần 2](tuan_2/results/screenshots/07_aws_cost_explorer.jpg)
+![Chi phí thực tế cuối cùng trên AWS Academy Learner Lab sau khi End Lab](tuan_2/results/screenshots/08_learner_lab_final_cost.png)
 
-*Hình 13. Màn hình AWS Billing and Cost Management (`Account 2637-1365-0682`, kỳ `Dec 2026`) ghi nhận **Month-to-date cost = `$0.02 USD`** (Total forecasted cost `$0.02 USD`); phần cước tính theo giây của 4 máy EC2 trong ~27 phút chạy cụm (`~0,136 USD` theo đơn giá On-Demand tại `us-east-1`, gồm `0,1310 USD` EC2, `0,0048 USD` EBS `gp3` và `0,0005 USD` DynamoDB) được phân rã chi tiết tại [week2_cost_summary.csv](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_cost_summary.csv) và [aws_cost_explorer.json](tuan_2/results/aws_cost_explorer.json).*
+*Hình 13. Đối soát chi phí cuối cùng trên cổng AWS Academy Learner Lab ngày `14/12/2026` (sau khi hóa đơn đồng bộ đủ 24h và đã bấm `End Lab` — trạng thái `AWS 🔴`): tổng chi phí lũy kế toàn đồ án là **`Used $0.2 of $50`** (còn lại `$49.8 / $50.0`), khớp chính xác tổng mức `$0.02 USD` trên AWS Billing Console trước khi chốt phiên ([07_aws_cost_explorer.jpg](tuan_2/results/screenshots/07_aws_cost_explorer.jpg)) cộng với `~0,136 USD` cước theo giây của ~27 phút chạy cụm `3 × t3.large + 1 × t3.medium + 98 GiB gp3 + DynamoDB` (`0,02 + 0,136 = 0,156 USD` → Vocareum làm tròn 1 chữ số thập phân thành **`$0.2`**). Chi tiết phân rã xem tại [week2_cost_summary.csv](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_cost_summary.csv).*
 
 ### Phân công và thời gian đã xác nhận
 
@@ -261,7 +261,7 @@ Số giờ là tổng theo tuần đã được hai thành viên xác nhận; kh
 | [tuan_2/infrastructure/](tuan_2/infrastructure/week2-cluster.yaml) | Template CloudFormation Tuần 2 khởi tạo `3 × t3.large` (Cassandra `4.1.7`, `RF=3`) + `1 × t3.medium` (Driver) + bảng DynamoDB |
 | [tuan_2/scripts/](tuan_2/scripts/) | Chương trình đo đạc thực nghiệm `run_benchmark.py` (Cassandra vs DynamoDB) và `generate_week2_artifacts.py` (xuất 5 CSV & 4 PNG) |
 | [tuan_2/docs/](tuan_2/docs/FINAL_REPORT.md) | Báo cáo thực nghiệm Tuần 2 viết từ số đo mới và bộ 5 CSV kết quả ([Bao_cao_tuan_2_CSV_24110345_24110348/](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/)) |
-| [tuan_2/results/](tuan_2/results/) | Dữ liệu raw từng request (`healthy/`, `degraded/`), log `cassandra-stress`, JSON Cost Explorer, 4 biểu đồ PNG và 7 ảnh AWS Console |
+| [tuan_2/results/](tuan_2/results/) | Dữ liệu raw từng request (`healthy/`, `degraded/`), log `cassandra-stress`, JSON Cost Explorer, 4 biểu đồ PNG và 8 ảnh minh chứng Console/Learner Lab |
 | [.github/workflows/](.github/workflows/verify-repository.yml) | Quy trình GitHub Actions CI tự động kiểm toán toàn bộ kho mã nguồn trên mỗi lượt push/pull request |
 
 ### Thứ tự đọc mã nguồn

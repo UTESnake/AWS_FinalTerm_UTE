@@ -20,7 +20,7 @@
 ## Hồ sơ bàn giao Tuần 2
 
 - [Trang tổng quan Tuần 2](../tuan_2/README.md) · [Báo cáo thực nghiệm Tuần 2](../tuan_2/docs/FINAL_REPORT.md) · [Template cụm EC2 & DynamoDB](../tuan_2/infrastructure/week2-cluster.yaml)
-- [Thư mục 5 bảng dữ liệu CSV Tuần 2](../tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/) · [Bốn biểu đồ PNG](../tuan_2/results/charts/) · [Bảy ảnh chụp AWS Console](../tuan_2/results/screenshots/)
+- [Thư mục 5 bảng dữ liệu CSV Tuần 2](../tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/) · [Bốn biểu đồ PNG](../tuan_2/results/charts/) · [Tám ảnh chụp Console & Learner Lab](../tuan_2/results/screenshots/)
 
 ## Hồ sơ bàn giao Tuần 1
 

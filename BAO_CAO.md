@@ -25,7 +25,7 @@
 | Giai đoạn | Trọng tâm kỹ thuật | Kết quả thực tế trên AWS & Hồ sơ đối chiếu |
 | --- | --- | --- |
 | **Tuần 1 (Nền tảng & Lược đồ)** | Dựng nền tảng VPC 3 AZ, Security Groups (`0` rule `0.0.0.0/0`), S3 Evidence Bucket (`SHA-256`), CloudWatch Logs bằng CloudFormation (`19` tài nguyên); khóa lược đồ CQL & DynamoDB | **`UPDATE_COMPLETE` (19/19 tài nguyên, 16/16 E2E PASS, `$0.00`, `18,5` giờ công)** · [Trang Tuần 1](tuan_1/README.md) · [Báo cáo Tuần 1](tuan_1/docs/FINAL_REPORT.md) · [6 CSV Tuần 1](tuan_1/docs/Bao_cao_tuan_1_CSV_24110345_24110348/) |
-| **Tuần 2 (Cụm thật, Đo đạc & Teardown)** | Dựng `3 × t3.large` + `1 × t3.medium` + DynamoDB (`cassandra-dynamodb-week2`); đo latency/consistency `ONE`/`QUORUM`/`ALL` vs DynamoDB; chạy `cassandra-stress` `CL=QUORUM`; test dừng 1 node; teardown cuối phiên | **`cassandra-stress` `1.891` write / `2.363` read op/s (`0` lỗi); tắt 1 node: `QUORUM` `100%`, `ALL` `0%`; đã `DELETE_COMPLETE` (`$0.02` MTD trên Billing Console, `18,0` giờ công)** · [Trang Tuần 2](tuan_2/README.md) · [Báo cáo Tuần 2](tuan_2/docs/FINAL_REPORT.md) · [5 CSV Tuần 2](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/) |
+| **Tuần 2 (Cụm thật, Đo đạc & Teardown)** | Dựng `3 × t3.large` + `1 × t3.medium` + DynamoDB (`cassandra-dynamodb-week2`); đo latency/consistency `ONE`/`QUORUM`/`ALL` vs DynamoDB; chạy `cassandra-stress` `CL=QUORUM`; test dừng 1 node; teardown cuối phiên | **`cassandra-stress` `1.891` write / `2.363` read op/s (`0` lỗi); tắt 1 node: `QUORUM` `100%`, `ALL` `0%`; đã `DELETE_COMPLETE` & `End Lab` (`Used $0.2 of $50`, `18,0` giờ công)** · [Trang Tuần 2](tuan_2/README.md) · [Báo cáo Tuần 2](tuan_2/docs/FINAL_REPORT.md) · [5 CSV Tuần 2](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/) |
 
 ---
 

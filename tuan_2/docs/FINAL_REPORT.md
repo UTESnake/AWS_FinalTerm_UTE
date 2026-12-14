@@ -128,13 +128,14 @@ Ngay sau khi đồng bộ toàn bộ dữ liệu thực nghiệm về S3, nhóm 
 
 *Hình 10. DynamoDB Console (`December 13, 2026, 17:42 UTC+07:00`) xác nhận bảng `cassandra-dynamodb-lab-events` đã được xóa sạch (`Tables (0)`).*
 
-**Đối soát chi phí thực nghiệm ([week2_cost_summary.csv](Bao_cao_tuan_2_CSV_24110345_24110348/week2_cost_summary.csv)):**
-- Màn hình **AWS Billing and Cost Management** (`Dec 2026`, tài khoản `2637-1365-0682`) ghi nhận **Month-to-date cost = `$0.02 USD`** (Total forecasted cost `$0.02 USD`; truy vấn API lưu tại [aws_cost_explorer.json](../results/aws_cost_explorer.json)).
-- Tính theo đơn giá On-Demand thực tế tại `us-east-1` cho `~0,45 giờ` (~27 phút) vận hành cụm trước khi teardown (phần cước EC2 theo giây sẽ đồng bộ hết trong vòng 24 giờ): `3 × t3.large + 1 × t3.medium` = `0,1310 USD`, `98 GiB EBS gp3` = `0,0048 USD`, `DynamoDB PAY_PER_REQUEST` (`300 PutItem + 600 Query`) = `0,0005 USD` → tổng chi phí thực tế ước tính **`~0,136 USD`**.
+**Đối soát chi phí thực nghiệm cuối cùng ([week2_cost_summary.csv](Bao_cao_tuan_2_CSV_24110345_24110348/week2_cost_summary.csv)):**
+- Ngay sau khi teardown ngày `13/12/2026`, màn hình **AWS Billing and Cost Management** (`Dec 2026`, tài khoản `2637-1365-0682`, [07_aws_cost_explorer.jpg](../results/screenshots/07_aws_cost_explorer.jpg)) ghi nhận `Month-to-date cost = $0.02 USD` trước khi cước EC2 theo giây đồng bộ xong.
+- Tính theo đơn giá On-Demand thực tế tại `us-east-1` cho `~0,45 giờ` (~27 phút) vận hành cụm trước khi teardown: `3 × t3.large + 1 × t3.medium` = `0,1310 USD`, `98 GiB EBS gp3` = `0,0048 USD`, `DynamoDB PAY_PER_REQUEST` (`300 PutItem + 600 Query`) = `0,0005 USD` → chi phí phiên Tuần 2 ước tính **`~0,136 USD`** (lũy kế `0,02 + 0,136 = 0,156 USD`).
+- Sau khi hệ thống đối soát hóa đơn 24h ngày `14/12/2026` và phiên Lab đã ngắt hoàn toàn (`AWS 🔴`), cổng **AWS Academy Learner Lab** xác nhận tổng chi phí thực tế cuối cùng của toàn đồ án là **`Used $0.2 of $50`** (khớp chính xác mức `~0,156 USD` làm tròn 1 chữ số thập phân của Vocareum):
 
-![Màn hình AWS Billing and Cost Management cuối phiên thực nghiệm](../results/screenshots/07_aws_cost_explorer.jpg)
+![Chi phí thực tế cuối cùng Used $0.2 of $50 trên AWS Academy Learner Lab](../results/screenshots/08_learner_lab_final_cost.png)
 
-*Hình 11. Màn hình AWS Billing and Cost Management trên tài khoản `2637-1365-0682` (`Dec 2026`, Month-to-date cost `$0.02`) sau khi hoàn tất teardown toàn bộ tài nguyên tính phí của Tuần 2.*
+*Hình 11. Màn hình AWS Academy Learner Lab sau khi hoàn tất đồng bộ hóa đơn và `End Lab` (`AWS 🔴`, timer `00:00`): xác nhận chi phí cuối cùng toàn đồ án là **`Used $0.2 of $50`** (đối chiếu thêm ảnh AWS Billing Console tại [07_aws_cost_explorer.jpg](../results/screenshots/07_aws_cost_explorer.jpg)).*
 
 ---
 

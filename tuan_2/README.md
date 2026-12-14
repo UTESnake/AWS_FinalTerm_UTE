@@ -32,7 +32,7 @@ Phiên thực nghiệm ngày **`13/12/2026` (`17:08–17:36 UTC+7`)** trên tài
 | **Cassandra Event-Log (`3/3` nodes)** | Keyspace `eventlog.events_by_stream_day` (`300` write + `300` read/mức, payload `1 KB`) | `CL=ONE`: Write `5,876 ms` / Read `7,095 ms`; `CL=QUORUM`: Write `8,249 ms` / Read `9,610 ms`; `CL=ALL`: Write `7,750 ms` / Read `8,517 ms` (`100%` thành công) |
 | **`cassandra-stress` (`CL=QUORUM`)** | `n=5.000` partitions, `16` threads, `NetworkTopologyStrategy(dc1=3)` | **WRITE `1.891 op/s`** (`mean 5,5 ms`, `p95 11,9 ms`, `0` lỗi) · **READ `2.363 op/s`** (`mean 5,1 ms`, `p95 11,1 ms`, `0` lỗi) |
 | **Test tắt 1 Node (`2/3` nodes `UN`)** | Dừng `i-0b2377c1e7be24970` (`10.20.30.32` → `DN`), đo `200` write + `200` read/mức | `CL=ONE`: **100%** (`2,384 / 3,150 ms`); `CL=QUORUM`: **100%** (`4,614 / 4,597 ms`, bảo toàn $W+R>3$); `CL=ALL`: **0%** (`Unavailable`) |
-| **Teardown & Chi phí cuối phiên** | Xóa sạch `4` EC2 + `98 GiB` EBS + bảng DynamoDB | `0` EC2 đang chạy, `Tables (0)`; AWS Billing Console ghi nhận **Month-to-date `$0.02 USD`** (ước tính phiên ~27 phút `~0,136 USD`) |
+| **Teardown & Chi phí cuối phiên** | Xóa sạch `4` EC2 + `98 GiB` EBS + bảng DynamoDB | `0` EC2 đang chạy, `Tables (0)`, `End Lab` (`AWS 🔴`); Learner Lab chốt chi phí cuối **`Used $0.2 of $50`** (`~$0.156` làm tròn `$0.2`) |
 
 ![Phân phối độ trễ Cassandra vs DynamoDB trên cụm khỏe mạnh 3/3 node](results/charts/01_latency_comparison_healthy.png)
 
@@ -48,7 +48,7 @@ Phiên thực nghiệm ngày **`13/12/2026` (`17:08–17:36 UTC+7`)** trên tài
 
 ![Xác nhận 4 máy EC2 đã Terminated sau khi xóa stack Tuần 2](results/screenshots/03_ec2_terminated_4_instances.jpg)
 
-![Màn hình AWS Billing and Cost Management cuối phiên Tuần 2](results/screenshots/07_aws_cost_explorer.jpg)
+![Chi phí thực tế cuối cùng Used $0.2 of $50 trên AWS Academy Learner Lab](results/screenshots/08_learner_lab_final_cost.png)
 
 ## Năm bảng CSV, dữ liệu raw và bốn biểu đồ đầy đủ của Tuần 2
 
@@ -58,9 +58,9 @@ Phiên thực nghiệm ngày **`13/12/2026` (`17:08–17:36 UTC+7`)** trên tài
 | [week2_cassandra_stress_summary.csv](docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_cassandra_stress_summary.csv) | 2 dòng | Kết quả `cassandra-stress` WRITE (`1.891 op/s`) và READ (`2.363 op/s`) ở `CL=QUORUM`, `16` threads, `5.000` partitions |
 | [week2_consistency_availability_matrix.csv](docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_consistency_availability_matrix.csv) | 6 dòng | Ma trận đối chiếu tính sẵn sàng và độ trễ giữa trạng thái `3/3` node khỏe và `2/3` node khi dừng Node 3 |
 | [week2_cluster_inventory.csv](docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_cluster_inventory.csv) | 5 dòng | Danh mục 4 EC2 instances (`i-0c18...`, `i-0391...`, `i-0b23...`, `i-018c...`) + bảng DynamoDB, IP nội bộ, AZ, quota và trạng thái sau teardown |
-| [week2_cost_summary.csv](docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_cost_summary.csv) | 4 dòng | Số liệu AWS Billing Console (`$0.02` MTD) và phân rã chi phí thực tế theo giây cho phiên chạy cụm ~27 phút (`~0,136 USD`) |
+| [week2_cost_summary.csv](docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_cost_summary.csv) | 5 dòng | Chi phí chốt cuối trên AWS Academy Learner Lab (**`Used $0.2 of $50`**), Billing Console (`$0.02`) và phân rã phiên chạy cụm ~27 phút (`~0,136 USD`) |
 
-Dữ liệu thô từng thao tác và log gốc lưu tại [results/healthy/](results/healthy/) (`2.700` dòng raw + 2 log `cassandra-stress`) và [results/degraded/](results/degraded/) (`1.200` dòng raw). [Bốn biểu đồ PNG](results/charts/) và [bảy ảnh chụp AWS Console](results/screenshots/) được nhúng trực tiếp trong báo cáo.
+Dữ liệu thô từng thao tác và log gốc lưu tại [results/healthy/](results/healthy/) (`2.700` dòng raw + 2 log `cassandra-stress`) và [results/degraded/](results/degraded/) (`1.200` dòng raw). [Bốn biểu đồ PNG](results/charts/) và [tám ảnh chụp AWS Console & Learner Lab](results/screenshots/) được nhúng trực tiếp trong báo cáo.
 
 ## Chạy triển khai, đo đạc, kiểm thử và thu hồi tài nguyên
 
@@ -96,7 +96,7 @@ aws cloudformation wait stack-delete-complete --region us-east-1 --stack-name ca
 - [x] Không tạo IAM user/role mới (sử dụng `LabInstanceProfile`); quản trị và phát tải hoàn toàn qua AWS SSM không mở cổng công cộng `0.0.0.0/0`; gắn đủ 6 thẻ tag chuẩn (`Owner=24110345-24110348`).
 - [x] Đo đạc và đối sánh trực tiếp Cassandra (`ONE`, `QUORUM`, `ALL`) với Amazon DynamoDB (`PutItem`, `Eventual Read`, `Strong Read`), chạy `cassandra-stress` ở `CL = QUORUM` và thử nghiệm dừng 1 node EC2 (`2/3` node còn sống), xuất đầy đủ tệp CSV raw và summary khớp mã băm `SHA-256`.
 - [x] Báo cáo [FINAL_REPORT.md](docs/FINAL_REPORT.md) được viết hoàn toàn từ số đo thực nghiệm mới của Tuần 2, không viết lại số liệu của Tuần 1.
-- [x] Đã teardown sạch toàn bộ tài nguyên tính phí (`cassandra-dynamodb-week2` đạt `DELETE_COMPLETE`, `0` EC2 đang chạy, `0` bảng DynamoDB còn lại) và lưu đầy đủ ảnh chụp màn hình chi phí cuối cùng (`Month-to-date cost: $0.02`).
+- [x] Đã teardown sạch toàn bộ tài nguyên tính phí (`cassandra-dynamodb-week2` đạt `DELETE_COMPLETE`, `0` EC2 đang chạy, `0` bảng DynamoDB còn lại), bấm `End Lab` (`AWS 🔴`) và lưu ảnh chụp chi phí chốt cuối cùng (**`Used $0.2 of $50`**).
 - [x] Hai sinh viên Huỳnh Hồng Thủy (`24110345`) và Phạm Uyên Thư (`24110348`) ghi nhận đầy đủ phân công và `18,0 giờ` công Tuần 2; bộ unit tests (`4/4`) và `cfn-lint` đạt `PASS` trên GitHub Actions.
 
 ## Các tài liệu báo cáo và nộp bài
@@ -115,7 +115,7 @@ aws cloudformation wait stack-delete-complete --region us-east-1 --stack-name ca
 
 - **Bốn biểu đồ phân tích thực nghiệm PNG Tuần 2:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_2/results/charts](https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_2/results/charts).
 
-- **Bảy ảnh chụp AWS Console (S3, Teardown EC2/DynamoDB/CFN & Billing `$0.02`):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_2/results/screenshots](https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_2/results/screenshots).
+- **Tám ảnh chụp AWS Console & Learner Lab (`Used $0.2 of $50`):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_2/results/screenshots](https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_2/results/screenshots).
 
 - **Template CloudFormation cụm Tuần 2 (`week2-cluster.yaml`):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_2/infrastructure/week2-cluster.yaml](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_2/infrastructure/week2-cluster.yaml).
 
