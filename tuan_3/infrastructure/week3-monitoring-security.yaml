@@ -1,0 +1,760 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Week 3 integration, security hardening, CloudWatch Unified Agent observability,
+  dashboard, alarms, and SSM automation cluster for 3-node Cassandra (RF=3) vs DynamoDB.
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: cassandra-dynamodb-lab
+  Owner:
+    Type: String
+    Default: '24110345-24110348'
+  Environment:
+    Type: String
+    Default: lab
+  LatestAmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+  SubnetIdA:
+    Type: AWS::EC2::Subnet::Id
+  SubnetIdB:
+    Type: AWS::EC2::Subnet::Id
+  SubnetIdC:
+    Type: AWS::EC2::Subnet::Id
+  CassandraSecurityGroupId:
+    Type: AWS::EC2::SecurityGroup::Id
+  ApplicationSecurityGroupId:
+    Type: AWS::EC2::SecurityGroup::Id
+  LabInstanceProfileName:
+    Type: String
+    Default: LabInstanceProfile
+  LogGroupName:
+    Type: String
+    Default: /aws/cassandra-dynamodb/cassandra-dynamodb-lab
+  CassandraVersion:
+    Type: String
+    Default: 4.1.7
+
+Resources:
+  EventLogTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      TableName: !Sub '${ProjectName}-events'
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      SSESpecification:
+        SSEEnabled: true
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-events'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Course
+          Value: CloudComputing
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  CassandraSelfCqlIngress:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      Description: Allow internal CQL readiness checks between Cassandra ring members
+      FromPort: 9042
+      GroupId: !Ref CassandraSecurityGroupId
+      IpProtocol: tcp
+      SourceSecurityGroupId: !Ref CassandraSecurityGroupId
+      ToPort: 9042
+
+  CassandraNode1:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: t3.large
+      IamInstanceProfile: !Ref LabInstanceProfileName
+      Monitoring: true
+      SubnetId: !Ref SubnetIdA
+      SecurityGroupIds:
+        - !Ref CassandraSecurityGroupId
+      MetadataOptions:
+        HttpEndpoint: enabled
+        HttpPutResponseHopLimit: 1
+        HttpTokens: required
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            Encrypted: true
+            VolumeSize: 30
+            VolumeType: gp3
+            DeleteOnTermination: true
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euxo pipefail
+          exec > /var/log/cassandra-bootstrap.log 2>&1
+          dnf install -y java-11-amazon-corretto-headless tar gzip python3 procps-ng amazon-cloudwatch-agent
+          TOKEN=$(curl -sX PUT "http://169.254.169.254/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 21600")
+          PRIVATE_IP=$(curl -sH "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/local-ipv4)
+          VER="${CassandraVersion}"
+          cd /tmp
+          curl -fSL "https://archive.apache.org/dist/cassandra/$VER/apache-cassandra-$VER-bin.tar.gz" -o cassandra.tar.gz || \
+            curl -fSL "https://dlcdn.apache.org/cassandra/$VER/apache-cassandra-$VER-bin.tar.gz" -o cassandra.tar.gz
+          tar -xzf cassandra.tar.gz -C /opt
+          ln -sfn "/opt/apache-cassandra-$VER" /opt/cassandra
+          rm -f cassandra.tar.gz
+          mkdir -p /opt/cassandra/logs
+          CONF=/opt/cassandra/conf/cassandra.yaml
+          sed -i "s/^cluster_name:.*/cluster_name: '${ProjectName}'/" "$CONF"
+          sed -i "s/^endpoint_snitch:.*/endpoint_snitch: GossipingPropertyFileSnitch/" "$CONF"
+          sed -i "s/^listen_address:.*/listen_address: $PRIVATE_IP/" "$CONF"
+          sed -i "s/^rpc_address:.*/rpc_address: $PRIVATE_IP/" "$CONF"
+          sed -i "s/- seeds:.*/- seeds: \"$PRIVATE_IP\"/" "$CONF"
+          cat <<RACK > /opt/cassandra/conf/cassandra-rackdc.properties
+          dc=dc1
+          rack=us-east-1a
+          RACK
+          cat <<'UNIT' > /etc/systemd/system/cassandra.service
+          [Unit]
+          Description=Apache Cassandra
+          After=network-online.target
+          Wants=network-online.target
+          [Service]
+          Type=simple
+          Environment=JAVA_HOME=/usr/lib/jvm/java-11-amazon-corretto.x86_64
+          Environment=MAX_HEAP_SIZE=4G
+          Environment=HEAP_NEWSIZE=800M
+          ExecStart=/opt/cassandra/bin/cassandra -f -R
+          Restart=on-failure
+          RestartSec=10
+          LimitNOFILE=100000
+          [Install]
+          WantedBy=multi-user.target
+          UNIT
+          cat <<'CWCFG' > /opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json
+          {
+            "agent": { "metrics_collection_interval": 10, "run_as_user": "root" },
+            "metrics": {
+              "namespace": "CassandraDynamoDBLab/Week3",
+              "append_dimensions": { "InstanceId": "${!aws:InstanceId}" },
+              "metrics_collected": {
+                "mem": { "measurement": ["mem_used_percent"] },
+                "disk": { "measurement": ["used_percent"], "resources": ["/"] },
+                "diskio": { "measurement": ["write_bytes", "read_bytes", "io_time"] },
+                "cpu": { "measurement": ["cpu_usage_iowait", "cpu_usage_user"], "totalcpu": true },
+                "netstat": { "measurement": ["tcp_established"] }
+              }
+            },
+            "logs": {
+              "logs_collected": {
+                "files": {
+                  "collect_list": [
+                    {
+                      "file_path": "/opt/cassandra/logs/system.log",
+                      "log_group_name": "${LogGroupName}",
+                      "log_stream_name": "cassandra-node-1-{instance_id}"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+          CWCFG
+          /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -m ec2 -s -c file:/opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json
+          systemctl daemon-reload
+          systemctl enable --now cassandra
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-cassandra-node-1'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Course
+          Value: CloudComputing
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  CassandraNode2:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: t3.large
+      IamInstanceProfile: !Ref LabInstanceProfileName
+      Monitoring: true
+      SubnetId: !Ref SubnetIdB
+      SecurityGroupIds:
+        - !Ref CassandraSecurityGroupId
+      MetadataOptions:
+        HttpEndpoint: enabled
+        HttpPutResponseHopLimit: 1
+        HttpTokens: required
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            Encrypted: true
+            VolumeSize: 30
+            VolumeType: gp3
+            DeleteOnTermination: true
+      UserData:
+        Fn::Base64: !Sub
+          - |
+            #!/bin/bash
+            set -euxo pipefail
+            exec > /var/log/cassandra-bootstrap.log 2>&1
+            dnf install -y java-11-amazon-corretto-headless tar gzip python3 procps-ng amazon-cloudwatch-agent
+            TOKEN=$(curl -sX PUT "http://169.254.169.254/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 21600")
+            PRIVATE_IP=$(curl -sH "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/local-ipv4)
+            VER="${CassandraVersion}"
+            cd /tmp
+            curl -fSL "https://archive.apache.org/dist/cassandra/$VER/apache-cassandra-$VER-bin.tar.gz" -o cassandra.tar.gz || \
+              curl -fSL "https://dlcdn.apache.org/cassandra/$VER/apache-cassandra-$VER-bin.tar.gz" -o cassandra.tar.gz
+            tar -xzf cassandra.tar.gz -C /opt
+            ln -sfn "/opt/apache-cassandra-$VER" /opt/cassandra
+            rm -f cassandra.tar.gz
+            mkdir -p /opt/cassandra/logs
+            CONF=/opt/cassandra/conf/cassandra.yaml
+            sed -i "s/^cluster_name:.*/cluster_name: '${ProjectName}'/" "$CONF"
+            sed -i "s/^endpoint_snitch:.*/endpoint_snitch: GossipingPropertyFileSnitch/" "$CONF"
+            sed -i "s/^listen_address:.*/listen_address: $PRIVATE_IP/" "$CONF"
+            sed -i "s/^rpc_address:.*/rpc_address: $PRIVATE_IP/" "$CONF"
+            sed -i "s/- seeds:.*/- seeds: \"${SeedIp}\"/" "$CONF"
+            cat <<RACK > /opt/cassandra/conf/cassandra-rackdc.properties
+            dc=dc1
+            rack=us-east-1b
+            RACK
+            cat <<'UNIT' > /etc/systemd/system/cassandra.service
+            [Unit]
+            Description=Apache Cassandra
+            After=network-online.target
+            Wants=network-online.target
+            [Service]
+            Type=simple
+            Environment=JAVA_HOME=/usr/lib/jvm/java-11-amazon-corretto.x86_64
+            Environment=MAX_HEAP_SIZE=4G
+            Environment=HEAP_NEWSIZE=800M
+            ExecStart=/opt/cassandra/bin/cassandra -f -R
+            Restart=on-failure
+            RestartSec=10
+            LimitNOFILE=100000
+            [Install]
+            WantedBy=multi-user.target
+            UNIT
+            cat <<'CWCFG' > /opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json
+            {
+              "agent": { "metrics_collection_interval": 10, "run_as_user": "root" },
+              "metrics": {
+                "namespace": "CassandraDynamoDBLab/Week3",
+                "append_dimensions": { "InstanceId": "${!aws:InstanceId}" },
+                "metrics_collected": {
+                  "mem": { "measurement": ["mem_used_percent"] },
+                  "disk": { "measurement": ["used_percent"], "resources": ["/"] },
+                  "diskio": { "measurement": ["write_bytes", "read_bytes", "io_time"] },
+                  "cpu": { "measurement": ["cpu_usage_iowait", "cpu_usage_user"], "totalcpu": true },
+                  "netstat": { "measurement": ["tcp_established"] }
+                }
+              },
+              "logs": {
+                "logs_collected": {
+                  "files": {
+                    "collect_list": [
+                      {
+                        "file_path": "/opt/cassandra/logs/system.log",
+                        "log_group_name": "${LogGroupName}",
+                        "log_stream_name": "cassandra-node-2-{instance_id}"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+            CWCFG
+            /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -m ec2 -s -c file:/opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json
+            python3 -c "
+            import socket, time
+            for _ in range(90):
+                try:
+                    with socket.create_connection(('${SeedIp}', 9042), timeout=2):
+                        break
+                except OSError:
+                    time.sleep(3)
+            "
+            sleep 5
+            systemctl daemon-reload
+            systemctl enable --now cassandra
+          - SeedIp: !GetAtt CassandraNode1.PrivateIp
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-cassandra-node-2'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Course
+          Value: CloudComputing
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  CassandraNode3:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: t3.large
+      IamInstanceProfile: !Ref LabInstanceProfileName
+      Monitoring: true
+      SubnetId: !Ref SubnetIdC
+      SecurityGroupIds:
+        - !Ref CassandraSecurityGroupId
+      MetadataOptions:
+        HttpEndpoint: enabled
+        HttpPutResponseHopLimit: 1
+        HttpTokens: required
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            Encrypted: true
+            VolumeSize: 30
+            VolumeType: gp3
+            DeleteOnTermination: true
+      UserData:
+        Fn::Base64: !Sub
+          - |
+            #!/bin/bash
+            set -euxo pipefail
+            exec > /var/log/cassandra-bootstrap.log 2>&1
+            dnf install -y java-11-amazon-corretto-headless tar gzip python3 procps-ng amazon-cloudwatch-agent
+            TOKEN=$(curl -sX PUT "http://169.254.169.254/latest/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 21600")
+            PRIVATE_IP=$(curl -sH "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/local-ipv4)
+            VER="${CassandraVersion}"
+            cd /tmp
+            curl -fSL "https://archive.apache.org/dist/cassandra/$VER/apache-cassandra-$VER-bin.tar.gz" -o cassandra.tar.gz || \
+              curl -fSL "https://dlcdn.apache.org/cassandra/$VER/apache-cassandra-$VER-bin.tar.gz" -o cassandra.tar.gz
+            tar -xzf cassandra.tar.gz -C /opt
+            ln -sfn "/opt/apache-cassandra-$VER" /opt/cassandra
+            rm -f cassandra.tar.gz
+            mkdir -p /opt/cassandra/logs
+            CONF=/opt/cassandra/conf/cassandra.yaml
+            sed -i "s/^cluster_name:.*/cluster_name: '${ProjectName}'/" "$CONF"
+            sed -i "s/^endpoint_snitch:.*/endpoint_snitch: GossipingPropertyFileSnitch/" "$CONF"
+            sed -i "s/^listen_address:.*/listen_address: $PRIVATE_IP/" "$CONF"
+            sed -i "s/^rpc_address:.*/rpc_address: $PRIVATE_IP/" "$CONF"
+            sed -i "s/- seeds:.*/- seeds: \"${SeedIp},${Node2Ip}\"/" "$CONF"
+            cat <<RACK > /opt/cassandra/conf/cassandra-rackdc.properties
+            dc=dc1
+            rack=us-east-1c
+            RACK
+            cat <<'UNIT' > /etc/systemd/system/cassandra.service
+            [Unit]
+            Description=Apache Cassandra
+            After=network-online.target
+            Wants=network-online.target
+            [Service]
+            Type=simple
+            Environment=JAVA_HOME=/usr/lib/jvm/java-11-amazon-corretto.x86_64
+            Environment=MAX_HEAP_SIZE=4G
+            Environment=HEAP_NEWSIZE=800M
+            ExecStart=/opt/cassandra/bin/cassandra -f -R
+            Restart=on-failure
+            RestartSec=10
+            LimitNOFILE=100000
+            [Install]
+            WantedBy=multi-user.target
+            UNIT
+            cat <<'CWCFG' > /opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json
+            {
+              "agent": { "metrics_collection_interval": 10, "run_as_user": "root" },
+              "metrics": {
+                "namespace": "CassandraDynamoDBLab/Week3",
+                "append_dimensions": { "InstanceId": "${!aws:InstanceId}" },
+                "metrics_collected": {
+                  "mem": { "measurement": ["mem_used_percent"] },
+                  "disk": { "measurement": ["used_percent"], "resources": ["/"] },
+                  "diskio": { "measurement": ["write_bytes", "read_bytes", "io_time"] },
+                  "cpu": { "measurement": ["cpu_usage_iowait", "cpu_usage_user"], "totalcpu": true },
+                  "netstat": { "measurement": ["tcp_established"] }
+                }
+              },
+              "logs": {
+                "logs_collected": {
+                  "files": {
+                    "collect_list": [
+                      {
+                        "file_path": "/opt/cassandra/logs/system.log",
+                        "log_group_name": "${LogGroupName}",
+                        "log_stream_name": "cassandra-node-3-{instance_id}"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+            CWCFG
+            /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -m ec2 -s -c file:/opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json
+            python3 -c "
+            import socket, time
+            for host in ('${SeedIp}', '${Node2Ip}'):
+                for _ in range(120):
+                    try:
+                        with socket.create_connection((host, 9042), timeout=2):
+                            break
+                    except OSError:
+                        time.sleep(3)
+            "
+            sleep 5
+            systemctl daemon-reload
+            systemctl enable --now cassandra
+          - SeedIp: !GetAtt CassandraNode1.PrivateIp
+            Node2Ip: !GetAtt CassandraNode2.PrivateIp
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-cassandra-node-3'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Course
+          Value: CloudComputing
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  DriverNode:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: t3.medium
+      IamInstanceProfile: !Ref LabInstanceProfileName
+      Monitoring: true
+      SubnetId: !Ref SubnetIdA
+      SecurityGroupIds:
+        - !Ref ApplicationSecurityGroupId
+      MetadataOptions:
+        HttpEndpoint: enabled
+        HttpPutResponseHopLimit: 1
+        HttpTokens: required
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            Encrypted: true
+            VolumeSize: 8
+            VolumeType: gp3
+            DeleteOnTermination: true
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euxo pipefail
+          exec > /var/log/driver-bootstrap.log 2>&1
+          dnf install -y java-11-amazon-corretto-headless python3 python3-pip tar gzip amazon-cloudwatch-agent
+          pip3 install --no-cache-dir cassandra-driver boto3
+          VER="${CassandraVersion}"
+          cd /tmp
+          curl -fSL "https://archive.apache.org/dist/cassandra/$VER/apache-cassandra-$VER-bin.tar.gz" -o cassandra.tar.gz || \
+            curl -fSL "https://dlcdn.apache.org/cassandra/$VER/apache-cassandra-$VER-bin.tar.gz" -o cassandra.tar.gz
+          tar -xzf cassandra.tar.gz -C /opt
+          ln -sfn "/opt/apache-cassandra-$VER" /opt/cassandra
+          rm -f cassandra.tar.gz
+          mkdir -p /opt/benchmark
+          touch /opt/benchmark/integration.log
+          cat <<'CWCFG' > /opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json
+          {
+            "agent": { "metrics_collection_interval": 10, "run_as_user": "root" },
+            "metrics": {
+              "namespace": "CassandraDynamoDBLab/Week3",
+              "append_dimensions": { "InstanceId": "${!aws:InstanceId}" },
+              "metrics_collected": {
+                "mem": { "measurement": ["mem_used_percent"] },
+                "cpu": { "measurement": ["cpu_usage_user"], "totalcpu": true }
+              }
+            },
+            "logs": {
+              "logs_collected": {
+                "files": {
+                  "collect_list": [
+                    {
+                      "file_path": "/opt/benchmark/integration.log",
+                      "log_group_name": "${LogGroupName}",
+                      "log_stream_name": "driver-integration-{instance_id}"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+          CWCFG
+          /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -m ec2 -s -c file:/opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json
+          touch /opt/benchmark/READY
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-benchmark-driver'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Course
+          Value: CloudComputing
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  OperationalLogErrorMetricFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      FilterPattern: '"UNAVAILABLE_FAULT"'
+      LogGroupName: !Ref LogGroupName
+      MetricTransformations:
+        - MetricName: LogUnavailableFaultCount
+          MetricNamespace: CassandraDynamoDBLab/Logs
+          MetricValue: '1'
+
+  CassandraHighCpuAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${ProjectName}-cassandra-high-cpu'
+      AlarmDescription: Alert when Cassandra seed node CPU exceeds 75 percent over 1 minute
+      Namespace: AWS/EC2
+      MetricName: CPUUtilization
+      Dimensions:
+        - Name: InstanceId
+          Value: !Ref CassandraNode1
+      Statistic: Average
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 75
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-cassandra-high-cpu'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Course
+          Value: CloudComputing
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  CassandraLowCpuCreditAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${ProjectName}-cassandra-low-cpu-credit'
+      AlarmDescription: Alert when burstable t3.large Cassandra CPU credit balance drops below 20
+      Namespace: AWS/EC2
+      MetricName: CPUCreditBalance
+      Dimensions:
+        - Name: InstanceId
+          Value: !Ref CassandraNode1
+      Statistic: Minimum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 20
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: notBreaching
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-cassandra-low-cpu-credit'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Course
+          Value: CloudComputing
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  CassandraUnavailableSliAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${ProjectName}-sli-unavailable-errors'
+      AlarmDescription: Triggers ALARM when quorum/all replica availability fails during node outage
+      Namespace: CassandraDynamoDBLab/SLI
+      MetricName: UnavailableErrorCount
+      Dimensions:
+        - Name: Cluster
+          Value: !Ref ProjectName
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-sli-unavailable-errors'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Course
+          Value: CloudComputing
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  DynamoDBSystemErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub '${ProjectName}-dynamodb-system-errors'
+      AlarmDescription: Alert on DynamoDB internal 5xx SystemErrors for event-log table
+      Namespace: AWS/DynamoDB
+      MetricName: SystemErrors
+      Dimensions:
+        - Name: TableName
+          Value: !Ref EventLogTable
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-dynamodb-system-errors'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref Owner
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: Course
+          Value: CloudComputing
+        - Key: ManagedBy
+          Value: CloudFormation
+
+  Week3ObservabilityDashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: !Sub '${ProjectName}-week3-observability'
+      DashboardBody: !Sub |
+        {
+          "widgets": [
+            {
+              "type": "metric",
+              "x": 0, "y": 0, "width": 12, "height": 6,
+              "properties": {
+                "title": "EC2 CPU Utilization (%) - 3 Cassandra Nodes & Driver",
+                "region": "${AWS::Region}",
+                "period": 60,
+                "stat": "Average",
+                "metrics": [
+                  ["AWS/EC2", "CPUUtilization", "InstanceId", "${CassandraNode1}", {"label": "Cassandra Node 1 (1a)"}],
+                  ["...", "${CassandraNode2}", {"label": "Cassandra Node 2 (1b)"}],
+                  ["...", "${CassandraNode3}", {"label": "Cassandra Node 3 (1c)"}],
+                  ["...", "${DriverNode}", {"label": "Driver (t3.medium)"}]
+                ]
+              }
+            },
+            {
+              "type": "metric",
+              "x": 12, "y": 0, "width": 12, "height": 6,
+              "properties": {
+                "title": "Burstable t3 CPU Credit Balance & Usage",
+                "region": "${AWS::Region}",
+                "period": 60,
+                "stat": "Average",
+                "metrics": [
+                  ["AWS/EC2", "CPUCreditBalance", "InstanceId", "${CassandraNode1}", {"label": "Node 1 Credit Balance"}],
+                  ["...", "${CassandraNode2}", {"label": "Node 2 Credit Balance"}],
+                  ["...", "${CassandraNode3}", {"label": "Node 3 Credit Balance"}]
+                ]
+              }
+            },
+            {
+              "type": "metric",
+              "x": 0, "y": 6, "width": 12, "height": 6,
+              "properties": {
+                "title": "CloudWatch Agent: RAM Used (%) & Disk I/O Wait",
+                "region": "${AWS::Region}",
+                "period": 60,
+                "stat": "Average",
+                "metrics": [
+                  ["CassandraDynamoDBLab/Week3", "mem_used_percent", "InstanceId", "${CassandraNode1}", {"label": "Node 1 RAM %"}],
+                  ["...", "${CassandraNode2}", {"label": "Node 2 RAM %"}],
+                  ["...", "${CassandraNode3}", {"label": "Node 3 RAM %"}]
+                ]
+              }
+            },
+            {
+              "type": "metric",
+              "x": 12, "y": 6, "width": 12, "height": 6,
+              "properties": {
+                "title": "Application SLI: p95 Latency (ms) & Unavailable Faults",
+                "region": "${AWS::Region}",
+                "period": 60,
+                "stat": "Average",
+                "metrics": [
+                  ["CassandraDynamoDBLab/SLI", "WriteLatencyP95Ms", "Cluster", "${ProjectName}", "Engine", "Cassandra-QUORUM"],
+                  ["...", "DynamoDB-PutItem"],
+                  ["CassandraDynamoDBLab/SLI", "ReadLatencyP95Ms", "Cluster", "${ProjectName}", "Engine", "Cassandra-QUORUM"],
+                  ["...", "DynamoDB-StrongRead"],
+                  ["CassandraDynamoDBLab/SLI", "UnavailableErrorCount", "Cluster", "${ProjectName}", {"stat": "Sum", "yAxis": "right"}]
+                ]
+              }
+            },
+            {
+              "type": "metric",
+              "x": 0, "y": 12, "width": 24, "height": 6,
+              "properties": {
+                "title": "DynamoDB Consumed Write/Read Units & Request Latency (ms)",
+                "region": "${AWS::Region}",
+                "period": 60,
+                "metrics": [
+                  ["AWS/DynamoDB", "ConsumedWriteCapacityUnits", "TableName", "${EventLogTable}", {"stat": "Sum"}],
+                  ["AWS/DynamoDB", "ConsumedReadCapacityUnits", "TableName", "${EventLogTable}", {"stat": "Sum"}],
+                  ["AWS/DynamoDB", "SuccessfulRequestLatency", "TableName", "${EventLogTable}", "Operation", "PutItem", {"stat": "Average", "yAxis": "right"}],
+                  ["...", "Query", {"stat": "Average", "yAxis": "right"}]
+                ]
+              }
+            }
+          ]
+        }
+
+Outputs:
+  DynamoDBTableName:
+    Value: !Ref EventLogTable
+  Node1Id:
+    Value: !Ref CassandraNode1
+  Node1PrivateIp:
+    Value: !GetAtt CassandraNode1.PrivateIp
+  Node2Id:
+    Value: !Ref CassandraNode2
+  Node2PrivateIp:
+    Value: !GetAtt CassandraNode2.PrivateIp
+  Node3Id:
+    Value: !Ref CassandraNode3
+  Node3PrivateIp:
+    Value: !GetAtt CassandraNode3.PrivateIp
+  DriverNodeId:
+    Value: !Ref DriverNode
+  DriverPrivateIp:
+    Value: !GetAtt DriverNode.PrivateIp
+  DashboardName:
+    Value: !Ref Week3ObservabilityDashboard
+  UnavailableSliAlarmName:
+    Value: !Ref CassandraUnavailableSliAlarm
