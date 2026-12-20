@@ -43,6 +43,14 @@ Tổng **19,0 giờ** trong Tuần 3 đã được hai thành viên thống nh�
 
 ![Đồ thị gốc từ AWS CloudWatch API: CloudWatch Agent RAM % và lỗi UnavailableErrorCount](results/charts/06_aws_cw_live_agent_memory_and_sli.png)
 
+![Kho minh chứng S3 week3/ chứa 14 đối tượng ngày 20/12/2026](results/screenshots/01_s3_week3_objects.jpg)
+
+![Bốn luồng CloudWatch Logs trực tiếp từ cụm Cassandra và Driver](results/screenshots/02_cloudwatch_log_streams.jpg)
+
+![CloudFormation DELETE_COMPLETE và 4 máy EC2 Terminated sau teardown](results/screenshots/04_ec2_week3_terminated.jpg)
+
+![AWS Billing Console Month-to-date cost $0.16 ngày 20/12/2026](results/screenshots/05_aws_billing_mtd_0_16.jpg)
+
 ## Phân tích cơ chế kỹ thuật và ý nghĩa vận hành rút ra từ số đo Tuần 3
 
 1. **Vì sao `CL=ALL` thất bại tức thì (`~3,03–3,65 ms/op`) khi mất Node 3 và chỉ phục hồi về `100%` sau tự động hóa SSM + `nodetool repair -pr`?**
@@ -106,5 +114,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tuan_3\scripts\orchestrate
 - **Template CloudFormation Bảo mật & Giám sát (`week3-monitoring-security.yaml`):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_3/infrastructure/week3-monitoring-security.yaml](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_3/infrastructure/week3-monitoring-security.yaml).
 - **Sáu bảng CSV kết quả Tuần 3:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_3/docs/Bao_cao_tuan_3_CSV_24110345_24110348](https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_3/docs/Bao_cao_tuan_3_CSV_24110345_24110348).
 - **Sáu biểu đồ PNG & đồ thị gốc từ AWS CloudWatch API:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_3/results/charts](https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_3/results/charts).
+- **Năm ảnh chụp AWS Console Tuần 3 (S3 `week3/`, CloudWatch Log Streams, CFN `DELETE_COMPLETE`, EC2 `Terminated`, Billing `$0.16`):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_3/results/screenshots](https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_3/results/screenshots).
 - **Bộ script tích hợp, kiểm toán bảo mật/CloudWatch & tự động hóa SSM:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_3/scripts](https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_3/scripts).
 - **Nhật ký và phân công Tuần 3 (19,0 giờ):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_3/docs/WORKLOG.md](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_3/docs/WORKLOG.md).

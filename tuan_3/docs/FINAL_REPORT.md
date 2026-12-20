@@ -75,6 +75,10 @@ Song song với ứng dụng tích hợp, phép đo tải đa luồng `cassandra
 
 *Hình 3. Thông lượng và phân vị độ trễ của `cassandra-stress` (`n=10.000`, `CL=QUORUM`, `16` threads) khi bật đồng thời mã hóa EBS `gp3` và CloudWatch Unified Agent. Nguồn: [week3_cassandra_stress_quorum.csv](Bao_cao_tuan_3_CSV_24110345_24110348/week3_cassandra_stress_quorum.csv).*
 
+![Kho minh chứng S3 week3/ chứa 14 đối tượng đo đạc ngày 20/12/2026](../results/screenshots/01_s3_week3_objects.jpg)
+
+*Hình 3b. Ảnh chụp AWS S3 Console (`Account ID: 2637-1365-0682`, `us-east-1`, `December 20, 2026, 16:53:35 UTC+07:00`) xác nhận 14 đối tượng raw CSV, log `cassandra-stress`, `integration.log` và thư mục `telemetry/` đã được đẩy trực tiếp từ máy Driver qua S3 Gateway Endpoint.*
+
 ### Phân tích sâu cơ chế hệ thống và ý nghĩa chọn Consistency Level (`Why` & `So what`)
 1. **Cơ chế Fail-Fast của `CL=ALL` ở Giai đoạn 2 (`0,730s / 200 write = 3,65 ms/op` và `0,606s / 200 read = 3,03 ms/op`):**
    - Vì sao `400` lệnh `CL=ALL` thất bại sạch chỉ trong tổng cộng `1,336 giây` thay vì bị treo timeout hàng phút? Khi SSM dừng `cassandra.service` trên Node 3, giao thức Gossip trên Node 1 và Node 2 cập nhật trạng thái endpoint `10.20.30.5` sang `DN`. Khi nhận request `CL=ALL`, Coordinator tra bảng `TokenMetadata` thấy phân vùng thuộc 3 replica (`dc1=3`), nhưng tập sống chỉ còn `2 < 3` nên **ném ngay ngoại lệ `UnavailableException` từ bộ nhớ** mà không phát I/O mạng liên AZ. Hơn nữa, dù Coordinator vẫn âm thầm ghi *Hinted Handoff* cho các lệnh `CL=ONE` và `CL=QUORUM` chạy trước đó, Cassandra tuyệt đối **không tính bản ghi hint là một replica `ack`** cho `CL=ALL` (vì hint nằm trên đĩa của Coordinator chứ chưa bền vững trên đĩa của Node 3; nếu Coordinator cũng gặp sự cố thì cam kết `ALL` bị phá vỡ).
@@ -127,6 +131,10 @@ Hai ảnh dưới đây được kết xuất **trực tiếp từ máy chủ Am
 | **Dashboard** | `cassandra-dynamodb-lab-week3-observability` | 5 khung đa dịch vụ | **`ACTIVE`** | Định nghĩa JSON lưu tại [cloudwatch_dashboard_live.json](../results/raw_s3/telemetry/cloudwatch_dashboard_live.json) |
 | **CloudWatch Log Streams** | `cassandra-node-*` (×3) & `driver-integration-*` | Group `/aws/cassandra-dynamodb/...` | **`STREAMING`** | Cả 4 máy đẩy trực tiếp `system.log` và JSON `UNAVAILABLE_FAULT` về CloudWatch |
 
+![Bốn luồng CloudWatch Logs trực tiếp từ 3 node Cassandra và Driver ngày 20/12/2026](../results/screenshots/02_cloudwatch_log_streams.jpg)
+
+*Hình 6b. Ảnh chụp CloudWatch Logs Console (`Account ID: 2637-1365-0682`, `us-east-1`) xác nhận đủ 4 log stream đang đẩy dữ liệu từ `amazon-cloudwatch-agent` trên cả 4 máy EC2 (`2026-12-20 09:37–09:51 UTC`, `Retention: 1 week`).*
+
 ### Phân tích vận hành chuyên sâu từ dữ liệu CloudWatch (`Why` & `So what`)
 1. **Bài học quan sát số 1 — Vì sao chỉ giám sát CPU/RAM hạ tầng là KHÔNG ĐỦ cho CSDL phân tán?**
    - Khi Node 3 bị dừng ở Giai đoạn 2, `CassandraHighCpuAlarm` vẫn báo **`OK`** (`CPU < 47%`) và `mem_used_percent` vẫn phẳng ở `~60%`, nhưng toàn bộ khách hàng dùng `CL=ALL` đã bị từ chối dịch vụ `100%`! Nhờ kết hợp **chỉ số SLI tầng ứng dụng (`UnavailableErrorCount`)**, cảnh báo `cassandra-dynamodb-lab-sli-unavailable-errors` đã chuyển chính xác từ `OK` sang **`ALARM`** trong vòng 1 chu kỳ đánh giá (`60s`). Trong thực tế SRE, hệ thống giám sát CSDL bắt buộc phải ghép cả **Golden Signals tầng ứng dụng (Latency, Availability/Error Rate)** với **tài nguyên tầng máy chủ (CPU, RAM, Disk, Credits)**.
@@ -142,7 +150,20 @@ Hai ảnh dưới đây được kết xuất **trực tiếp từ máy chủ Am
 Một bẫy chi phí rất phổ biến khi triển khai giám sát trên AWS Learner Lab là để quên **CloudWatch Dashboard** (`$3,00/dashboard/tháng`) và **CloudWatch Alarms** (`$0,10/alarm/tháng`) tồn tại xuyên tuần sau khi đã tắt EC2. Bằng cách đóng gói toàn bộ Dashboard, 4 Alarms, MetricFilter, 4 EC2, 98 GiB EBS `gp3` và bảng DynamoDB vào chung stack **`cassandra-dynamodb-week3`**, lệnh `aws cloudformation delete-stack` cuối phiên đã **thu hồi đồng thời 100% tài nguyên tính phí và tài nguyên giám sát**:
 
 - **Trạng thái sau Teardown (`20/12/2026`):** Stack `cassandra-dynamodb-week3` đạt **`DELETE_COMPLETE`**; `aws ec2 describe-instances` xác nhận **`0` máy EC2** đang chạy/dừng; `aws dynamodb list-tables` xác nhận **`0` bảng** còn lại.
-- **Chi phí thực tế phiên Tuần 3 ([week3_cost_and_finops_summary.csv](Bao_cao_tuan_3_CSV_24110345_24110348/week3_cost_and_finops_summary.csv)):** Phiên chạy kéo dài `~25–27 phút` (`~0,45 giờ`) tiêu tốn ước tính **`~0,136 USD`** (`$0,1310` cho 4 máy EC2 tính theo giây, `$0,0048` cho 98 GiB EBS `gp3` mã hóa, `$0,0006` cho DynamoDB On-Demand + PITR, và `$0,0000` cho CloudWatch nằm trong ngưỡng Free Tier & đã xóa ngay cuối phiên). Toàn bộ tệp bằng chứng kèm manifest `SHA-256` ([week3_s3_manifest.json](../results/raw_s3/telemetry/week3_s3_manifest.json)) được lưu bền vững trên `s3://cassandra-dynamodb-lab-263713650682-us-east-1-evidence/week3/`.
+
+![CloudFormation Console xác nhận cassandra-dynamodb-week3 đạt DELETE_COMPLETE](../results/screenshots/03_cfn_week3_delete_complete.jpg)
+
+*Hình 7. CloudFormation Console (`Account ID: 2637-1365-0682`, `us-east-1`, `Filter status: Deleted`) xác nhận cả `cassandra-dynamodb-week3` và `cassandra-dynamodb-week2` đều đạt trạng thái `DELETE_COMPLETE`.*
+
+![EC2 Console xác nhận 4 máy EC2 Tuần 3 đã chuyển sang Terminated](../results/screenshots/04_ec2_week3_terminated.jpg)
+
+*Hình 8. EC2 Console (`Account ID: 2637-1365-0682`, `us-east-1`) xác nhận cả 4 máy ảo Tuần 3 (`3 × t3.large` trên `1a/1b/1c` và `1 × t3.medium` Driver) đều đã `Terminated` (`0` máy đang chạy).*
+
+- **Chi phí thực tế phiên Tuần 3 ([week3_cost_and_finops_summary.csv](Bao_cao_tuan_3_CSV_24110345_24110348/week3_cost_and_finops_summary.csv)):** Màn hình **AWS Billing and Cost Management** ngày `20/12/2026` ghi nhận **Month-to-date cost = `$0.16 USD`** (khớp hoàn hảo tổng `$0.02 + $0.136 = $0.156` đã chốt từ Tuần 1–2; `Total forecasted cost: $0.19`). Phiên Tuần 3 kéo dài `~27 phút` (`~0,45 giờ`) tiêu tốn ước tính thêm **`~0,136 USD`** (`$0,1310` cho 4 máy EC2 tính theo giây, `$0,0048` cho 98 GiB EBS `gp3` mã hóa, `$0,0006` cho DynamoDB On-Demand + PITR, và `$0,0000` cho CloudWatch nằm trong ngưỡng Free Tier & đã xóa ngay cuối phiên). Toàn bộ tệp bằng chứng kèm manifest `SHA-256` ([week3_s3_manifest.json](../results/raw_s3/telemetry/week3_s3_manifest.json)) được lưu bền vững trên `s3://cassandra-dynamodb-lab-263713650682-us-east-1-evidence/week3/`.
+
+![AWS Billing and Cost Management Console xác nhận Month-to-date cost $0.16 ngày 20/12/2026](../results/screenshots/05_aws_billing_mtd_0_16.jpg)
+
+*Hình 9. Màn hình AWS Billing and Cost Management (`Account ID: 2637-1365-0682`, `Dec 2026`) ngay sau teardown Tuần 3: `Month-to-date cost = $0.16`, `Total forecasted cost = $0.19`.*
 
 ---
 

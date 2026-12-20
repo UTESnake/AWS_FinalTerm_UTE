@@ -267,6 +267,10 @@ Khi dừng EC2 instance Node 3 (`i-0b2377c1e7be24970`, `10.20.30.32` tại `us-e
 
 *Hình 16. Đồ thị thời gian thực từ AWS CloudWatch kết hợp `mem_used_percent` của CloudWatch Unified Agent với xung lỗi `UnavailableErrorCount = 400` đúng thời điểm tiêm lỗi dừng Node 3. Nguồn: [week3_alarms_and_logs_audit.csv](tuan_3/docs/Bao_cao_tuan_3_CSV_24110345_24110348/week3_alarms_and_logs_audit.csv).*
 
+![Bốn luồng CloudWatch Logs trực tiếp từ cụm Cassandra và Driver ngày 20/12/2026](tuan_3/results/screenshots/02_cloudwatch_log_streams.jpg)
+
+*Hình 16b. Ảnh chụp CloudWatch Logs Console (`Account ID: 2637-1365-0682`, `us-east-1`, `2026-12-20 09:37–09:51 UTC`) xác nhận 4 luồng log từ 3 node Cassandra và Driver đang đẩy về nhóm log `/aws/cassandra-dynamodb/cassandra-dynamodb-lab` (đối chiếu kho S3 `week3/` gồm 14 đối tượng tại [01_s3_week3_objects.jpg](tuan_3/results/screenshots/01_s3_week3_objects.jpg)).*
+
 - **Phân tích hai cảnh báo chuyển sang `ALARM` thực tế và ý nghĩa SRE / FinOps:**
   1. **`sli-unavailable-errors` (`OK → ALARM`) vs `cassandra-high-cpu` (`OK`):** Khi Node 3 dừng, Coordinator từ chối nhanh `CL=ALL` từ RAM nên CPU chỉ ở mức `< 47%` (`high-cpu` vẫn `OK`). Nếu chỉ giám sát tài nguyên máy chủ, hệ thống cảnh báo sẽ bỏ lọt hoàn toàn sự cố mất tính sẵn sàng của truy vấn `ALL`. Việc ghép custom SLI (`UnavailableErrorCount`) với CloudWatch Alarm giúp phát hiện sự cố trong đúng `60s`.
   2. **`cassandra-low-cpu-credit` (`OK → ALARM`):** Máy burstable `t3.large` mới khởi tạo tích lũy credit từ gần `0` (`0,6 credit/phút`) nhưng tiêu thụ `0,79–1,02 credits/phút` trong pha bootstrap + `20.000` ops `cassandra-stress` (số dư `3,8–7,8 < 20`). Điều này chỉ ra rằng với workload ghi/compaction liên tục 24/7, dùng `t3.large` sẽ chạm ngưỡng bóp CPU baseline `30%` hoặc phát sinh phụ phí *Unlimited credits* — cần chuyển sang dòng hiệu năng cố định (`m6i.large`), trong khi `t3.large` rất kinh tế cho môi trường Lab/thử nghiệm theo phiên.
@@ -302,7 +306,11 @@ Khi dừng EC2 instance Node 3 (`i-0b2377c1e7be24970`, `10.20.30.32` tại `us-e
 
 *Hình 19. Đối soát chi phí trên cổng AWS Academy Learner Lab sau khi hóa đơn đồng bộ đủ 24h và `End Lab` (`AWS 🔴`): kết thúc Tuần 2 tổng chi phí là **`Used $0.2 of $50`** ([week2_cost_summary.csv](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_cost_summary.csv)).*
 
-- **Tuần 3 (20/12/2026):** Toàn bộ Dashboard 5 khung và 4 CloudWatch Alarms được khai báo chung trong stack tạm thời `cassandra-dynamodb-week3` cùng 4 máy EC2 và bảng DynamoDB. Khi phiên thực nghiệm ~27 phút kết thúc, lệnh xóa stack đạt **`DELETE_COMPLETE`** đã giải phóng đồng thời cả máy ảo, ổ đĩa EBS `gp3` lẫn Dashboard/Alarms (tránh hoàn toàn khoản phí treo `$3,00/tháng` của Dashboard và `$0,40/tháng` của 4 Alarms giữa các buổi học). Chi phí tiêu dùng thực tế của phiên Tuần 3 ước tính **`~0,136 USD`** ([week3_cost_and_finops_summary.csv](tuan_3/docs/Bao_cao_tuan_3_CSV_24110345_24110348/week3_cost_and_finops_summary.csv), [aws_cost_explorer_week3.json](tuan_3/results/aws_cost_explorer_week3.json)).
+- **Tuần 3 (20/12/2026):** Toàn bộ Dashboard 5 khung và 4 CloudWatch Alarms được khai báo chung trong stack tạm thời `cassandra-dynamodb-week3` cùng 4 máy EC2 và bảng DynamoDB. Khi phiên thực nghiệm ~27 phút kết thúc, lệnh xóa stack đạt **`DELETE_COMPLETE`** ([03_cfn_week3_delete_complete.jpg](tuan_3/results/screenshots/03_cfn_week3_delete_complete.jpg)) đã giải phóng đồng thời cả 4 máy ảo EC2 ([04_ec2_week3_terminated.jpg](tuan_3/results/screenshots/04_ec2_week3_terminated.jpg)), ổ đĩa EBS `gp3` lẫn Dashboard/Alarms (tránh hoàn toàn khoản phí treo `$3,00/tháng` của Dashboard và `$0,40/tháng` của 4 Alarms giữa các buổi học). AWS Billing Console ngày `20/12/2026` ghi nhận **Month-to-date cost = `$0.16 USD`** (`Total forecasted cost: $0.19`), ước tính phiên Tuần 3 tốn thêm **`~0,136 USD`** ([week3_cost_and_finops_summary.csv](tuan_3/docs/Bao_cao_tuan_3_CSV_24110345_24110348/week3_cost_and_finops_summary.csv)):
+
+![AWS Billing and Cost Management Console ngày 20/12/2026 sau teardown Tuần 3](tuan_3/results/screenshots/05_aws_billing_mtd_0_16.jpg)
+
+*Hình 20. Ảnh chụp AWS Billing and Cost Management (`Account ID: 2637-1365-0682`, `Dec 2026`) ngay sau teardown Tuần 3: `Month-to-date cost = $0.16`, `Total forecasted cost = $0.19`.*
 
 ### Phân công và thời gian đã xác nhận
 
