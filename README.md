@@ -2,9 +2,9 @@
 
 Đồ án thực hành học phần **Điện toán đám mây**: thiết kế và triển khai cụm cơ sở dữ liệu phân tán cột rộng **Apache Cassandra** ba node trải trên ba Availability Zone của Amazon EC2, xây dựng ứng dụng ghi nhật ký sự kiện theo mô hình truy vấn (*Query-Driven Event-Log Application*), thực nghiệm hệ số nhân bản (*Replication Factor* `RF = 3`) cùng các mức nhất quán (`ONE`, `QUORUM`, `ALL`) khi chủ động dừng một node, sau đó đối sánh định lượng với dịch vụ quản lý hoàn toàn **Amazon DynamoDB** về thông lượng, phân phối độ trễ, tính sẵn sàng và chi phí vận hành.
 
-Đề tài thuộc lĩnh vực **Databases**, đồng thời là **Phase 1** trong lộ trình phát triển chuyên đề quy mô lớn về *Hệ cơ sở dữ liệu phân tán chịu tải ghi cường độ cao* (Phase 2: đa trung tâm dữ liệu trên 2 AWS Regions; Phase 3: tối ưu `nodetool repair`, `compaction` và đối sánh engine C++ ScyllaDB; hướng nghiên cứu: kiểm chứng thực nghiệm định lý **CAP / PACELC**). Hồ sơ Tuần 1–2 gồm nền tảng mạng VPC 3 AZ, Security Groups cô lập, S3 Evidence kèm mã băm SHA-256, CloudWatch Logs, CloudFormation IaC, cụm thực nghiệm `3 × t3.large` + `1 × t3.medium`, benchmark `cassandra-stress` (`CL = QUORUM`), thử nghiệm dừng 1 node, đối sánh trực tiếp với DynamoDB và quy trình teardown cuối phiên.
+Đề tài thuộc lĩnh vực **Databases**, đồng thời là **Phase 1** trong lộ trình phát triển chuyên đề quy mô lớn về *Hệ cơ sở dữ liệu phân tán chịu tải ghi cường độ cao* (Phase 2: đa trung tâm dữ liệu trên 2 AWS Regions; Phase 3: tối ưu `nodetool repair`, `compaction` và đối sánh engine C++ ScyllaDB; hướng nghiên cứu: kiểm chứng thực nghiệm định lý **CAP / PACELC**). Hồ sơ Tuần 1–3 gồm nền tảng mạng VPC 3 AZ, Security Groups cô lập, S3 Evidence kèm mã băm SHA-256, CloudFormation IaC, cụm thực nghiệm `3 × t3.large` + `1 × t3.medium`, benchmark `cassandra-stress` (`CL = QUORUM`), thử nghiệm dừng 1 node & tự phục hồi `nodetool repair`, cứng hóa bảo mật `IMDSv2` / `EBS KMS` / `DynamoDB SSE+PITR`, giám sát đa tầng CloudWatch Unified Agent / Dashboard / Alarms, điều phối Zero-SSH qua AWS SSM và quy trình teardown cuối phiên.
 
-**Cập nhật ngày 13/12/2026: đã triển khai stack CloudFormation `cassandra-dynamodb-week2` (`3 × t3.large` Cassandra `4.1.7` `RF=3` + `1 × t3.medium` Driver + bảng DynamoDB), đo đạc latency/consistency ở trạng thái `3/3` và `2/3` node, chạy `cassandra-stress` `CL=QUORUM` (`1.891` write / `2.363` read op/s) và teardown hoàn toàn tài nguyên tính phí.** [Báo cáo tổng hợp đồ án](BAO_CAO.md), [Báo cáo Tuần 1](tuan_1/docs/FINAL_REPORT.md) và [Báo cáo Tuần 2](tuan_2/docs/FINAL_REPORT.md) giải thích lựa chọn kỹ thuật, dữ liệu đo đạc và sản phẩm bàn giao.
+**Cập nhật ngày 20/12/2026: đã triển khai stack `cassandra-dynamodb-week3` tích hợp bảo mật đa lớp (`15/15 PASS`), `amazon-cloudwatch-agent` (`10s`), Dashboard 5 khung và 4 CloudWatch Alarms; chạy tự động chu trình `Healthy → Fault → Self-Healed` (`nodetool repair -pr`, `100%` đối soát `SHA-256`), `cassandra-stress` `10.000` ops (`2.464` write / `2.567` read `op/s`), kiểm chứng kích hoạt thực tế `ALARM` và teardown sạch toàn bộ tài nguyên.** [Báo cáo tổng hợp đồ án](BAO_CAO.md), [Báo cáo Tuần 1](tuan_1/docs/FINAL_REPORT.md), [Báo cáo Tuần 2](tuan_2/docs/FINAL_REPORT.md) và [Báo cáo Tuần 3](tuan_3/docs/FINAL_REPORT.md) trình bày riêng kết quả và phân tích của từng tuần.
 
 | Thông tin | Chi tiết |
 | --- | --- |
@@ -20,18 +20,19 @@
 
 | Nội dung | Kết quả và phạm vi đã kiểm chứng | Hồ sơ đối chiếu |
 | --- | --- | --- |
-| CloudFormation IaC hai giai đoạn | Tuần 1: template **19 tài nguyên** (`cassandra-dynamodb-week1` đạt `UPDATE_COMPLETE`); Tuần 2: template cụm **`3 × t3.large` + `1 × t3.medium` + DynamoDB** (`cassandra-dynamodb-week2`) | [week1-foundation.yaml](tuan_1/infrastructure/week1-foundation.yaml) · [week2-cluster.yaml](tuan_2/infrastructure/week2-cluster.yaml) |
-| Mạng VPC 3 AZ & Bảo mật SG | `VPC 10.20.0.0/16`, **3 subnet `/24`** trên `us-east-1a/b/c`, S3 Gateway Endpoint ($0/giờ); `CQL 9042` & `Internode 7000–7001` khóa SG-to-SG, **0 rule mở `0.0.0.0/0`** | [Kiến trúc mạng](docs/architecture.md) · [16 phép kiểm chứng](tuan_1/docs/Bao_cao_tuan_1_CSV_24110345_24110348/live_security_and_network_checks.csv) |
+| CloudFormation IaC ba giai đoạn | Tuần 1: **19 tài nguyên** nền tảng (`UPDATE_COMPLETE`); Tuần 2: cụm `3 × t3.large + 1 × t3.medium + DynamoDB`; Tuần 3: tích hợp bảo mật KMS/IMDSv2 + CloudWatch Dashboard/Alarms/MetricFilter | [week1-foundation.yaml](tuan_1/infrastructure/week1-foundation.yaml) · [week2-cluster.yaml](tuan_2/infrastructure/week2-cluster.yaml) · [week3-monitoring-security.yaml](tuan_3/infrastructure/week3-monitoring-security.yaml) |
+| Cứng hóa bảo mật đa lớp (`15/15 PASS`) | `VPC 3 AZ`, **0 rule `0.0.0.0/0`**, **0 cổng `22`/KeyPair** (Zero-SSH SSM `4/4 Online`), `IMDSv2 required (hop=1)`, `98 GiB EBS gp3 Encrypted`, DynamoDB `SSE + PITR` | [Security Audit CSV](tuan_3/docs/Bao_cao_tuan_3_CSV_24110345_24110348/week3_security_compliance_audit.csv) · [Ma trận Bảo mật](tuan_3/results/charts/03_security_hardening_matrix.png) |
 | Cụm Cassandra `4.1.7` (`RF=3`) thực tế | Ba node `10.20.10.224` (`us-east-1a`), `10.20.20.140` (`us-east-1b`), `10.20.30.32` (`us-east-1c`) cùng đạt `UN`; keyspace `eventlog` dùng `NetworkTopologyStrategy` (`dc1=3`, `TWCS`) | [Inventory CSV](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_cluster_inventory.csv) · [cassandra-schema.cql](tuan_1/infrastructure/cassandra-schema.cql) |
 | Đo đạc Event-Log (`3/3` nodes) | `300` write + `300` read/chế độ (`1 KB` payload): Cassandra `CL=ONE` (`5.876` / `7.095 ms`), `CL=QUORUM` (`8.249` / `9.610 ms`), `CL=ALL` (`7.750` / `8.517 ms`) | [Benchmark CSV](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_benchmark_summary.csv) · [Biểu đồ Latency](tuan_2/results/charts/01_latency_comparison_healthy.png) |
 | Đối sánh Amazon DynamoDB | Bảng `cassandra-dynamodb-lab-events` (`PAY_PER_REQUEST`): `PutItem` mean `6.862 ms` (`143.42 ops/s`), `EVENTUAL_READ` `5.993 ms` (`166.14 ops/s`), `STRONG_READ` `4.749 ms`, `p99=6.658 ms` (`209.99 ops/s`) | [Benchmark CSV](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_benchmark_summary.csv) · [Biểu đồ Throughput](tuan_2/results/charts/02_throughput_comparison.png) |
-| Benchmark `cassandra-stress` (`CL=QUORUM`) | `5.000` partitions, `16` threads: **WRITE đạt `1.891 op/s`** (`mean 5.5 ms`, `p95 11.9 ms`, `0` lỗi); **READ đạt `2.363 op/s`** (`mean 5.1 ms`, `p95 11.1 ms`, `0` lỗi) | [Stress CSV](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_cassandra_stress_summary.csv) · [Biểu đồ Stress](tuan_2/results/charts/04_cassandra_stress_quorum.png) |
-| Thử nghiệm tắt 1 Node (`2/3` nodes) | Dừng EC2 Node 3 (`i-0b2377c1e7be24970` → `DN`): `CL=ONE` **100%** (`200/200`), `CL=QUORUM` **100%** (`200/200`, giữ nhất quán mạnh $2+2>3$), `CL=ALL` **0%** (`Unavailable`) | [CAP Matrix CSV](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_consistency_availability_matrix.csv) · [Biểu đồ CAP](tuan_2/results/charts/03_node_failure_availability_cap.png) |
-| Kho minh chứng S3 & Toàn vẹn SHA-256 | Bucket bật `AES256`, `Versioning`, `BPA 4/4`, `HTTPS-only`; đồng bộ raw CSV & log trực tiếp từ cụm EC2 lên `week1/` và `week2/`; kiểm toán **18 tệp CSV khớp SHA-256** | [csv_catalog.csv](docs/csv_catalog.csv) · [Ảnh S3 Console](tuan_2/results/screenshots/01_s3_week2_healthy.jpg) |
-| Chi phí FinOps & Teardown cuối phiên | Xóa sạch `cassandra-dynamodb-week2` (`DELETE_COMPLETE`, `0` EC2, `0` DynamoDB); đối soát cuối trên Learner Lab sau khi End Lab (`AWS 🔴`) xác nhận **`Used $0.2 of $50`** (khớp `$0.02` trước phiên + `~$0.136` phiên cụm ~27 phút ≈ `$0.16` làm tròn `$0.2`) | [Cost CSV](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_cost_summary.csv) · [Ảnh chi phí cuối](tuan_2/results/screenshots/08_learner_lab_final_cost.png) |
-| Hồ sơ bàn giao & Giờ công | Báo cáo riêng từng tuần (báo cáo Tuần 2 viết hoàn toàn từ số đo thực nghiệm mới) và **36,5 giờ công đã xác nhận** (Tuần 1: `18,5h`; Tuần 2: `18,0h`) | [Báo cáo Tuần 2](tuan_2/docs/FINAL_REPORT.md) · [Worklog](docs/WORKLOG.md) |
+| Benchmark `cassandra-stress` (`CL=QUORUM`) | Tuần 2 (`5.000` ops): `1.891` W / `2.363` R `op/s`; Tuần 3 (`10.000` ops dưới CW Agent & EBS KMS): **WRITE `2.464 op/s`** (`mean 4,9 ms`), **READ `2.567 op/s`** (`mean 5,3 ms`, `0` lỗi) | [Stress Tuần 2](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_cassandra_stress_summary.csv) · [Stress Tuần 3](tuan_3/docs/Bao_cao_tuan_3_CSV_24110345_24110348/week3_cassandra_stress_quorum.csv) |
+| Tắt 1 Node & Tự phục hồi (`nodetool repair`) | Khi mất Node 3: `QUORUM` giữ **100%** ($W+R=4>3$), `ALL` sập về **0%** (`Unavailable`); sau SSM tự khôi phục + `nodetool repair -pr`, `ALL` phục hồi **100%** (`100/100` khớp `SHA-256`) | [CAP Matrix Tuần 2](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_consistency_availability_matrix.csv) · [E2E Lifecycle Tuần 3](tuan_3/docs/Bao_cao_tuan_3_CSV_24110345_24110348/week3_e2e_integration_summary.csv) |
+| Giám sát CloudWatch Unified Agent & Alarms | `47` chuỗi metric (`AWS/EC2` 1-phút, `CWAgent` RAM `~59%`, `AWS/DynamoDB`, `SLI`), Dashboard 5 khung, 4 Log Streams; kiểm chứng 2 Alarms chuyển **`OK → ALARM`** thực tế | [CloudWatch Metrics CSV](tuan_3/docs/Bao_cao_tuan_3_CSV_24110345_24110348/week3_cloudwatch_metrics.csv) · [Đồ thị AWS CloudWatch](tuan_3/results/charts/05_aws_cw_live_cpu_and_credits.png) |
+| Kho minh chứng S3 & Toàn vẹn SHA-256 | Bucket bật `AES256`, `Versioning`, `BPA 4/4`, `HTTPS-only`; đồng bộ trực tiếp dữ liệu từ cụm EC2 lên `week1/`, `week2/`, `week3/`; kiểm toán **35 tệp CSV khớp SHA-256** | [csv_catalog.csv](docs/csv_catalog.csv) · [week3_s3_manifest.json](tuan_3/results/raw_s3/telemetry/week3_s3_manifest.json) |
+| Chi phí FinOps & Teardown cuối phiên | Thu hồi sạch stack sau mỗi phiên (`DELETE_COMPLETE`, `0` EC2, `0` DynamoDB, `0` Alarm/Dashboard treo phí); chi phí chốt Learner Lab Tuần 2 `Used $0.2 of $50`, phiên Tuần 3 ước tính `~$0.136` | [Cost Tuần 2](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_cost_summary.csv) · [Cost Tuần 3](tuan_3/docs/Bao_cao_tuan_3_CSV_24110345_24110348/week3_cost_and_finops_summary.csv) |
+| Hồ sơ bàn giao & Giờ công | Báo cáo và phân tích cơ chế riêng cho từng tuần (kèm `17/17` unit tests & `cfn-lint` 3 templates) và **55,5 giờ công đã xác nhận** (Tuần 1: `18,5h`; Tuần 2: `18,0h`; Tuần 3: `19,0h`) | [Báo cáo Tuần 3](tuan_3/docs/FINAL_REPORT.md) · [Worklog](docs/WORKLOG.md) |
 
-Ba điểm vào để đọc hồ sơ: **[Tổng kết toàn đồ án](BAO_CAO.md)** · **[Báo cáo thực nghiệm Tuần 2](tuan_2/docs/FINAL_REPORT.md)** · **[Báo cáo nền tảng Tuần 1](tuan_1/docs/FINAL_REPORT.md)**.
+Bốn điểm vào để đọc hồ sơ: **[Tổng kết toàn đồ án](BAO_CAO.md)** · **[Báo cáo Tuần 3 (Bảo mật, CloudWatch & Tự động hóa)](tuan_3/docs/FINAL_REPORT.md)** · **[Báo cáo Tuần 2 (Đo đạc Cụm & CAP)](tuan_2/docs/FINAL_REPORT.md)** · **[Báo cáo Tuần 1 (Nền tảng)](tuan_1/docs/FINAL_REPORT.md)**.
 
 ## Điều hướng nhanh
 
@@ -41,9 +42,11 @@ Ba điểm vào để đọc hồ sơ: **[Tổng kết toàn đồ án](BAO_CAO.
 | Danh mục minh chứng theo tuần | [Đầy đủ địa chỉ GitHub cho báo cáo, CSV, biểu đồ, IaC và dữ liệu kiểm chứng](docs/EVIDENCE_INDEX.md) |
 | Hồ sơ Tuần 1 | [Trang Tuần 1](tuan_1/README.md) · [Báo cáo nền tảng 5 chương](tuan_1/docs/FINAL_REPORT.md) · [Template 19 tài nguyên](tuan_1/infrastructure/week1-foundation.yaml) · [Tóm tắt triển khai](tuan_1/results/DEPLOYMENT.md) |
 | CSV và hình Tuần 1 | [Sáu CSV báo cáo Tuần 1](tuan_1/docs/Bao_cao_tuan_1_CSV_24110345_24110348/) · [Sáu biểu đồ PNG](tuan_1/results/charts/) · [14/14 CLI JSON](tuan_1/results/week1-live-verification.json) · [16/16 S3/CW JSON](tuan_1/results/week1-s3-cw-evidence.json) |
-| Hồ sơ Tuần 2 | [Trang Tuần 2](tuan_2/README.md) · [Báo cáo thực nghiệm Tuần 2](tuan_2/docs/FINAL_REPORT.md) · [Template cụm 3×t3.large + 1×t3.medium](tuan_2/infrastructure/week2-cluster.yaml) · [Script benchmark](tuan_2/scripts/run_benchmark.py) |
-| CSV và hình Tuần 2 | [Năm CSV kết quả Tuần 2](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/) · [Bốn biểu đồ PNG](tuan_2/results/charts/) · [Raw & log cassandra-stress](tuan_2/results/healthy/) · [Raw tắt 1 node](tuan_2/results/degraded/) · [Tám ảnh minh chứng](tuan_2/results/screenshots/) |
-| Phân công và thời gian | [Worklog tổng hợp các tuần](docs/WORKLOG.md) · [CSV giờ công Tuần 1–2 đã xác nhận](worklog.csv) · [Worklog Tuần 1](tuan_1/worklog.csv) · [Worklog Tuần 2](tuan_2/worklog.csv) |
+| Hồ sơ Tuần 2 | [Trang Tuần 2](tuan_2/README.md) · [Báo cáo thực nghiệm Tuần 2](tuan_2/docs/FINAL_REPORT.md) · [Phân tích CL & Workload](tuan_2/docs/CONSISTENCY_AND_WORKLOAD_ANALYSIS.md) · [Template cụm Tuần 2](tuan_2/infrastructure/week2-cluster.yaml) |
+| CSV và hình Tuần 2 | [Sáu CSV kết quả Tuần 2](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/) · [Bốn biểu đồ PNG](tuan_2/results/charts/) · [Raw & log cassandra-stress](tuan_2/results/healthy/) · [Tám ảnh minh chứng](tuan_2/results/screenshots/) |
+| Hồ sơ Tuần 3 | [Trang Tuần 3](tuan_3/README.md) · [Báo cáo Bảo mật, CloudWatch & Tự động hóa](tuan_3/docs/FINAL_REPORT.md) · [Template Tuần 3](tuan_3/infrastructure/week3-monitoring-security.yaml) · [Runbook SSM](tuan_3/scripts/orchestrate_week3.ps1) |
+| CSV và hình Tuần 3 | [Sáu CSV kết quả Tuần 3](tuan_3/docs/Bao_cao_tuan_3_CSV_24110345_24110348/) · [Sáu biểu đồ & đồ thị gốc AWS CloudWatch](tuan_3/results/charts/) · [Raw 3 chặng & JSON Dashboard](tuan_3/results/raw_s3/) |
+| Phân công và thời gian | [Worklog tổng hợp các tuần](docs/WORKLOG.md) · [CSV giờ công Tuần 1–3 đã xác nhận](worklog.csv) · [Worklog Tuần 1](tuan_1/worklog.csv) · [Worklog Tuần 2](tuan_2/worklog.csv) · [Worklog Tuần 3](tuan_3/worklog.csv) |
 | Kiến trúc và mô hình dữ liệu | [Sơ đồ kiến trúc 3 AZ](docs/architecture.md) · [Mô hình dữ liệu theo truy vấn & toán học Quorum](docs/data-modeling-and-cap.md) · [CQL Schema](tuan_1/infrastructure/cassandra-schema.cql) · [DynamoDB Schema](tuan_1/infrastructure/dynamodb-eventlog-schema.json) |
 | Mã nguồn và vận hành | [Hướng dẫn đọc mã nguồn](docs/source-guide.md) · [Cấu trúc repository](docs/repository-layout.md) · [Vận hành & quản lý phiên Lab](docs/operation.md) · [Danh mục CSV và SHA-256](docs/csv_catalog.csv) |
 | Kiểm toán và CI tự động | [Công cụ kiểm toán repository](tuan_1/scripts/repository_audit.py) · [Unit tests hạ tầng & Quorum](tuan_1/tests/test_week1_foundation.py) · [GitHub Actions Workflow](.github/workflows/verify-repository.yml) |
@@ -56,10 +59,11 @@ Ba điểm vào để đọc hồ sơ: **[Tổng kết toàn đồ án](BAO_CAO.
 
 Đồ án giải quyết bài toán kỹ thuật trung tâm: với cùng một ứng dụng ghi nhật ký sự kiện (*event-log*) cường độ cao và cùng một tập mẫu truy vấn, một cụm **Apache Cassandra 3 node** tự vận hành trên Amazon EC2 đánh đổi hiệu năng, mức độ nhất quán, khả năng chịu lỗi khi mất một node và chi phí vận hành như thế nào so với dịch vụ **Amazon DynamoDB** được AWS quản lý hoàn toàn?
 
-Quy trình thực hiện được chia thành hai giai đoạn rõ ràng:
+Quy trình thực hiện được chia thành các giai đoạn lũy tiến, tách biệt rõ theo từng tuần:
 
 - **Tuần 1 (Nền tảng mạng, bảo mật & khóa lược đồ):** Nghiên cứu dịch vụ EC2, EBS gp3, VPC, IAM `LabRole`/`LabInstanceProfile`, S3, DynamoDB, CloudWatch và Apache Cassandra; vẽ sơ đồ kiến trúc 3 AZ; đóng băng lược đồ dữ liệu CQL và DynamoDB; dựng nền tảng mạng/lưu trữ/giám sát bằng CloudFormation IaC (`19` tài nguyên), áp dụng bộ 6 thẻ tag chuẩn và kiểm chứng đầu-cuối trên AWS với `0` máy EC2 tính phí.
-- **Tuần 2 (Cụm thực nghiệm 3+1, đo đạc đối sánh & teardown):** Khởi tạo cụm thật `3 × t3.large` (Apache Cassandra `4.1.7`, `RF = 3`) cùng `1 × t3.medium` (máy Driver độc lập) và bảng DynamoDB `cassandra-dynamodb-lab-events`; đo phân phối độ trễ (`mean`, `p50`, `p95`, `p99`) và thông lượng cho `ONE`, `QUORUM`, `ALL` đối chiếu với DynamoDB (`PutItem`, `Eventual Read`, `Strong Read`); chạy benchmark `cassandra-stress` ở `CL = QUORUM`; chủ động dừng 1 node EC2 để kiểm chứng định lý CAP; sau đó teardown sạch tài nguyên và đối soát chi phí cuối phiên.
+- **Tuần 2 (Cụm thực nghiệm 3+1, đo đạc đối sánh & phân tích CAP):** Khởi tạo cụm thật `3 × t3.large` (Apache Cassandra `4.1.7`, `RF = 3`) cùng `1 × t3.medium` (máy Driver độc lập) và bảng DynamoDB `cassandra-dynamodb-lab-events`; đo phân phối độ trễ và thông lượng cho `ONE`, `QUORUM`, `ALL` đối chiếu DynamoDB; chạy `cassandra-stress` (`5.000` ops `CL = QUORUM`); chủ động dừng 1 node EC2 kiểm chứng CAP, phân tích cơ chế thất bại `UnavailableException` và hướng dẫn chọn Consistency Level theo workload; teardown sạch và chốt chi phí Learner Lab (`Used $0.2 of $50`).
+- **Tuần 3 (Tích hợp đầu-cuối, cứng hóa bảo mật, giám sát CloudWatch & tự động hóa tự phục hồi):** Cứng hóa bảo mật toàn diện (`IMDSv2 required`, `98 GiB EBS gp3 Encrypted`, `DynamoDB SSE + PITR`, kiểm toán `15/15 PASS`); cài đặt `amazon-cloudwatch-agent` (`10s` metrics + log streaming), Detailed Monitoring `1 phút`, Dashboard 5 khung, 4 CloudWatch Alarms và Log MetricFilter; tự động hóa qua AWS SSM chu trình `Healthy → Tiêm lỗi dừng Node 3 (kích hoạt ALARM) → Tự phục hồi nodetool repair -pr (khôi phục CL=ALL về 100%)` kèm đối soát `100%` mã băm `SHA-256` và `cassandra-stress` `10.000` ops (`2.464` W / `2.567` R `op/s`); thu hồi sạch cả cụm lẫn Dashboard/Alarms cuối phiên.
 
 ## Kiến trúc hệ thống và luồng xử lý dữ liệu
 
@@ -219,15 +223,67 @@ Khi dừng EC2 instance Node 3 (`i-0b2377c1e7be24970`, `10.20.30.32` tại `us-e
 - [Sáu bảng CSV Tuần 2](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/) và [bốn biểu đồ PNG](tuan_2/results/charts/) có thể kiểm tra chéo trực tiếp với các tệp raw CSV.
 - Worklog Tuần 2 ghi nhận **9,0 giờ** cho sinh viên Huỳnh Hồng Thủy (`24110345`) và **9,0 giờ** cho sinh viên Phạm Uyên Thư (`24110348`), tổng cộng **18,0 giờ**.
 
+### Tuần 3: tích hợp đầu-cuối, cứng hóa bảo mật, giám sát CloudWatch Unified Agent và tự động hóa tự phục hồi
+
+Đợt thực nghiệm ngày **20/12/2026 (`16:30–16:57 UTC+7`)** triển khai stack `cassandra-dynamodb-week3` ([week3-monitoring-security.yaml](tuan_3/infrastructure/week3-monitoring-security.yaml)) gồm `3 × t3.large` (`10.20.10.72` tại `1a`, `10.20.20.80` tại `1b`, `10.20.30.5` tại `1c`), `1 × t3.medium` Driver (`10.20.10.165`), bảng DynamoDB bật `SSE + PITR`, `amazon-cloudwatch-agent` (`10s`), CloudWatch Dashboard 5 khung, 4 CloudWatch Alarms và Log MetricFilter. Toàn bộ số liệu dưới đây được thu thập mới 100% trong phiên Tuần 3.
+
+#### 1. Kiểm toán trực tiếp 15 chốt bảo mật đa lớp (`15/15 PASS`) và hiệu năng dưới lớp mã hóa KMS + CloudWatch Agent
+
+![Ma trận kiểm toán 15 chốt bảo mật trực tiếp trên AWS](tuan_3/results/charts/03_security_hardening_matrix.png)
+
+*Hình 11. Kết quả kiểm toán trực tiếp 15 chốt bảo mật và quản trị hạ tầng (`SEC-01` → `SEC-15`: `15/15 PASS`), xác nhận `4/4` EC2 ép buộc `IMDSv2 (hop=1)`, `4/4` ổ `gp3` (`98 GiB`) mã hóa KMS, DynamoDB bật `SSE + PITR`, `0` SSH KeyPair / `0` cổng `22` / `0` rule `0.0.0.0/0` (`4/4` SSM Online). Nguồn: [week3_security_compliance_audit.csv](tuan_3/docs/Bao_cao_tuan_3_CSV_24110345_24110348/week3_security_compliance_audit.csv).*
+
+![Kết quả cassandra-stress 10.000 ops dưới giám sát CloudWatch Agent](tuan_3/results/charts/04_stress_under_cloudwatch_agent.png)
+
+*Hình 12. Phép đo `cassandra-stress` (`10.000` partitions, `16` threads, `CL=QUORUM`, `dc1=3`) chạy đồng thời với mã hóa EBS `gp3` và CloudWatch Unified Agent (`10s`): **WRITE đạt `2.464 op/s`** (`mean 4,9 ms`, `p95 8,2 ms`, `0` lỗi) và **READ đạt `2.567 op/s`** (`mean 5,3 ms`, `p95 11,9 ms`, `0` lỗi). Nguồn: [week3_cassandra_stress_quorum.csv](tuan_3/docs/Bao_cao_tuan_3_CSV_24110345_24110348/week3_cassandra_stress_quorum.csv).*
+
+- **Giải thích kỹ thuật (`Why` & `So what`):** Việc mã hóa EBS `gp3` được thực thi bằng phần cứng AES-NI trên chip AWS Nitro nên không chiếm chu kỳ CPU của JVM, còn `amazon-cloudwatch-agent` đọc `/proc` mỗi `10s` tốn `< 0,3%` CPU; nhờ cửa sổ `10.000` ops dài gấp đôi giúp khấu hao pha làm nóng JIT C2, thông lượng `CL=QUORUM` đạt tới `2.464–2.567 op/s` mà không chịu bất kỳ suy hao nào từ lớp bảo mật và giám sát. Đồng thời `IMDSv2 (hop=1)` chặn đứng nguy cơ tấn công SSRF đánh cắp token tạm thời của `LabRole`.
+
+#### 2. Chu trình tự động hóa `Healthy → Tiêm lỗi dừng Node 3 → Tự phục hồi nodetool repair`
+
+| Giai đoạn chu trình | Hệ thống & Mức CL | Thành công (Write / Read) | Khớp `SHA-256` | Sẵn sàng | Mean Write / Read (`ms`) | p95 Write / Read (`ms`) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| **1. Healthy (`3/3` UN)** | Cassandra `ONE` / `QUORUM` / `ALL` | `300/300` mỗi chiều | **100%** | **100,0%** | `5,05/5,99` · `5,93/7,30` · `5,83/6,16` | `8,93/11,90` · `9,56/13,85` · `11,29/11,33` |
+| **1. Healthy (Managed)** | DynamoDB `PutItem` / `Eventual` / `Strong` | `300/300` mỗi chế độ | **100%** | **100,0%** | `5,97` (W) · `4,25` (ER) · `4,30` (SR) | `6,87` (W) · `5,20` (ER) · `5,04` (SR) |
+| **2. Fault (`2/3` UN, 1 DN)** | Cassandra `CL=ONE` & `CL=QUORUM` | `200/200` mỗi chiều | **100%** | **100,0%** | `ONE`: `2,76/3,44` · `QUORUM`: `4,20/4,24` | `ONE`: `4,70/5,56` · `QUORUM`: `5,41/4,99` |
+| **2. Fault (`2/3` UN, 1 DN)** | Cassandra `CL=ALL` | **`0/200` · `0/200`** | `0` | **0,0%** | Fail-fast `Unavailable` (`3,65 / 3,03 ms/op`) | Kích hoạt `ALARM` trên CloudWatch |
+| **3. Healed (`3/3` UN + Repair)** | Cassandra `CL=QUORUM` & **`CL=ALL`** | **`100/100` mỗi chiều** | **100%** | **100,0%** | `QUORUM`: `4,93/5,71` · **`ALL`: `4,43/5,80`** | `QUORUM`: `9,63/9,16` · **`ALL`: `6,72/8,81`** |
+
+![Chu trình tính sẵn sàng và độ trễ p95 qua 3 giai đoạn Healthy - Fault - Self-Healed](tuan_3/results/charts/01_e2e_lifecycle_latency_and_healing.png)
+
+*Hình 13. Chu trình tự phục hồi đầu-cuối điều phối qua [orchestrate_week3.ps1](tuan_3/scripts/orchestrate_week3.ps1): `CL=QUORUM` giữ vững `100%` xuyên suốt sự cố mất Node 3, trong khi `CL=ALL` rơi xuống `0%` (`Unavailable`) và phục hồi hoàn toàn về `100%` sau khi SSM bật lại Node 3 kèm chạy `nodetool repair -pr eventlog`. Nguồn: [week3_e2e_integration_summary.csv](tuan_3/docs/Bao_cao_tuan_3_CSV_24110345_24110348/week3_e2e_integration_summary.csv).*
+
+#### 3. Giám sát đa tầng CloudWatch, Đồ thị gốc từ AWS API và Bài học Cảnh báo Vận hành
+
+![Tổng hợp số liệu CloudWatch CPU, CPU Credits và RAM Unified Agent](tuan_3/results/charts/02_cloudwatch_resource_telemetry.png)
+
+*Hình 14. Tổng hợp 47 chuỗi chỉ số CloudWatch: đỉnh CPU 1-phút đạt `32,9–46,2%` trên cụm Cassandra, RAM thực dùng từ CloudWatch Agent giữ ổn định ở `57,4–59,3%` (khớp `MAX_HEAP_SIZE=4G` trên `8 GiB` RAM, chừa `~40%` cho Linux Page Cache; Driver chỉ dùng `9,8%`). Nguồn: [week3_cloudwatch_metrics.csv](tuan_3/docs/Bao_cao_tuan_3_CSV_24110345_24110348/week3_cloudwatch_metrics.csv).*
+
+![Đồ thị gốc từ AWS CloudWatch API: EC2 CPU Utilization và CPU Credit Balance](tuan_3/results/charts/05_aws_cw_live_cpu_and_credits.png)
+
+*Hình 15. Đồ thị thời gian thực kết xuất trực tiếp từ máy chủ AWS CloudWatch (`GetMetricWidgetImage`, múi giờ `+07:00`) ghi lại đường cong CPU 4 máy EC2 và quỹ `CPUCreditBalance`.*
+
+![Đồ thị gốc từ AWS CloudWatch API: CloudWatch Agent RAM % và lỗi UnavailableErrorCount](tuan_3/results/charts/06_aws_cw_live_agent_memory_and_sli.png)
+
+*Hình 16. Đồ thị thời gian thực từ AWS CloudWatch kết hợp `mem_used_percent` của CloudWatch Unified Agent với xung lỗi `UnavailableErrorCount = 400` đúng thời điểm tiêm lỗi dừng Node 3. Nguồn: [week3_alarms_and_logs_audit.csv](tuan_3/docs/Bao_cao_tuan_3_CSV_24110345_24110348/week3_alarms_and_logs_audit.csv).*
+
+- **Phân tích hai cảnh báo chuyển sang `ALARM` thực tế và ý nghĩa SRE / FinOps:**
+  1. **`sli-unavailable-errors` (`OK → ALARM`) vs `cassandra-high-cpu` (`OK`):** Khi Node 3 dừng, Coordinator từ chối nhanh `CL=ALL` từ RAM nên CPU chỉ ở mức `< 47%` (`high-cpu` vẫn `OK`). Nếu chỉ giám sát tài nguyên máy chủ, hệ thống cảnh báo sẽ bỏ lọt hoàn toàn sự cố mất tính sẵn sàng của truy vấn `ALL`. Việc ghép custom SLI (`UnavailableErrorCount`) với CloudWatch Alarm giúp phát hiện sự cố trong đúng `60s`.
+  2. **`cassandra-low-cpu-credit` (`OK → ALARM`):** Máy burstable `t3.large` mới khởi tạo tích lũy credit từ gần `0` (`0,6 credit/phút`) nhưng tiêu thụ `0,79–1,02 credits/phút` trong pha bootstrap + `20.000` ops `cassandra-stress` (số dư `3,8–7,8 < 20`). Điều này chỉ ra rằng với workload ghi/compaction liên tục 24/7, dùng `t3.large` sẽ chạm ngưỡng bóp CPU baseline `30%` hoặc phát sinh phụ phí *Unlimited credits* — cần chuyển sang dòng hiệu năng cố định (`m6i.large`), trong khi `t3.large` rất kinh tế cho môi trường Lab/thử nghiệm theo phiên.
+  3. **Bóc tách độ trễ mạng vs động cơ lưu trữ DynamoDB:** CloudWatch `AWS/DynamoDB` ghi nhận `SuccessfulRequestLatency` phía máy chủ AWS chỉ **`3,043 ms` (`PutItem`)** và **`1,435 ms` (`Query`)**, so với `5,969 ms` và `4,303 ms` đo tại máy Driver — bóc tách chính xác **`~2,86–2,93 ms`** là chi phí bắt tay/mã hóa HTTPS TLS và định tuyến từ subnet `us-east-1a` tới regional endpoint của DynamoDB.
+
+- [Trang hồ sơ Tuần 3](tuan_3/README.md) và [Báo cáo thực nghiệm & phân tích Tuần 3](tuan_3/docs/FINAL_REPORT.md) trình bày trọn vẹn kiến trúc bảo mật, giám sát và tự động hóa.
+- Worklog Tuần 3 ghi nhận **9,5 giờ** cho sinh viên Huỳnh Hồng Thủy (`24110345`) và **9,5 giờ** cho sinh viên Phạm Uyên Thư (`24110348`), tổng cộng **19,0 giờ**.
+
 ### Truy vết hình, bảng và dữ liệu gốc
 
-| Bước đối chiếu | Tuần 1 (Nền tảng & Kiến trúc) | Tuần 2 (Cụm thực nghiệm & Đo đạc) |
-| --- | --- | --- |
-| Xem dữ liệu raw / kiểm chứng AWS | [week1-live-verification.json](tuan_1/results/week1-live-verification.json) · [week1-s3-cw-evidence.json](tuan_1/results/week1-s3-cw-evidence.json) | [2.700 dòng raw 3/3 nodes](tuan_2/results/healthy/results_healthy_3_nodes_raw.csv) · [1.200 dòng raw 2/3 nodes](tuan_2/results/degraded/results_degraded_2_nodes_raw.csv) · [Log cassandra-stress](tuan_2/results/healthy/stress_write_quorum.log) |
-| Xem số liệu tổng hợp CSV | [Sáu CSV báo cáo Tuần 1](tuan_1/docs/Bao_cao_tuan_1_CSV_24110345_24110348/) | [Năm CSV kết quả Tuần 2](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/) |
-| Xem biểu đồ và ảnh Console | [Sáu biểu đồ & ảnh S3 Tuần 1](tuan_1/results/charts/) · [Manifest hình](tuan_1/results/charts/week1_chart_manifest.json) | [Bốn biểu đồ thực nghiệm](tuan_2/results/charts/) · [Tám ảnh Console & Learner Lab](tuan_2/results/screenshots/) |
-| Kiểm tra toàn vẹn số dòng & SHA-256 | [docs/csv_catalog.csv](docs/csv_catalog.csv) | [docs/csv_catalog.csv](docs/csv_catalog.csv) |
-| Đọc báo cáo giải thích đầy đủ | [Báo cáo Tuần 1](tuan_1/docs/FINAL_REPORT.md) | [Báo cáo Tuần 2](tuan_2/docs/FINAL_REPORT.md) |
+| Bước đối chiếu | Tuần 1 (Nền tảng) | Tuần 2 (Cụm & CAP) | Tuần 3 (Bảo mật, CloudWatch & Tự phục hồi) |
+| --- | --- | --- | --- |
+| Xem dữ liệu raw / kiểm chứng AWS | [week1-live-verification.json](tuan_1/results/week1-live-verification.json) · [week1-s3-cw-evidence.json](tuan_1/results/week1-s3-cw-evidence.json) | [2.700 dòng raw 3/3](tuan_2/results/healthy/results_healthy_3_nodes_raw.csv) · [1.200 dòng raw 2/3](tuan_2/results/degraded/results_degraded_2_nodes_raw.csv) | [Raw 3 chặng Healthy/Fault/Healed](tuan_3/results/raw_s3/) · [JSON Dashboard sống](tuan_3/results/raw_s3/telemetry/cloudwatch_dashboard_live.json) · [Manifest SHA-256](tuan_3/results/raw_s3/telemetry/week3_s3_manifest.json) |
+| Xem số liệu tổng hợp CSV | [Sáu CSV Tuần 1](tuan_1/docs/Bao_cao_tuan_1_CSV_24110345_24110348/) | [Sáu CSV Tuần 2](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/) | [Sáu CSV Tuần 3](tuan_3/docs/Bao_cao_tuan_3_CSV_24110345_24110348/) |
+| Xem biểu đồ và đồ thị AWS | [Sáu biểu đồ & ảnh S3 Tuần 1](tuan_1/results/charts/) | [Bốn biểu đồ](tuan_2/results/charts/) · [Tám ảnh Console & Lab](tuan_2/results/screenshots/) | [Bốn biểu đồ phân tích + Hai đồ thị gốc AWS CloudWatch](tuan_3/results/charts/) |
+| Kiểm tra toàn vẹn số dòng & SHA-256 | [docs/csv_catalog.csv](docs/csv_catalog.csv) | [docs/csv_catalog.csv](docs/csv_catalog.csv) | [docs/csv_catalog.csv](docs/csv_catalog.csv) |
+| Đọc báo cáo giải thích đầy đủ | [Báo cáo Tuần 1](tuan_1/docs/FINAL_REPORT.md) | [Báo cáo Tuần 2](tuan_2/docs/FINAL_REPORT.md) · [Phân tích CL](tuan_2/docs/CONSISTENCY_AND_WORKLOAD_ANALYSIS.md) | [Báo cáo Tuần 3](tuan_3/docs/FINAL_REPORT.md) |
 
 ### Chi phí AWS Cost Explorer và xác nhận Teardown cuối phiên (FinOps)
 
@@ -244,15 +300,17 @@ Khi dừng EC2 instance Node 3 (`i-0b2377c1e7be24970`, `10.20.30.32` tại `us-e
 
 ![Chi phí thực tế cuối cùng trên AWS Academy Learner Lab sau khi End Lab](tuan_2/results/screenshots/08_learner_lab_final_cost.png)
 
-*Hình 13. Đối soát chi phí cuối cùng trên cổng AWS Academy Learner Lab ngày `14/12/2026` (sau khi hóa đơn đồng bộ đủ 24h và đã bấm `End Lab` — trạng thái `AWS 🔴`): tổng chi phí lũy kế toàn đồ án là **`Used $0.2 of $50`** (còn lại `$49.8 / $50.0`), khớp chính xác tổng mức `$0.02 USD` trên AWS Billing Console trước khi chốt phiên ([07_aws_cost_explorer.jpg](tuan_2/results/screenshots/07_aws_cost_explorer.jpg)) cộng với `~0,136 USD` cước theo giây của ~27 phút chạy cụm `3 × t3.large + 1 × t3.medium + 98 GiB gp3 + DynamoDB` (`0,02 + 0,136 = 0,156 USD` → Vocareum làm tròn 1 chữ số thập phân thành **`$0.2`**). Chi tiết phân rã xem tại [week2_cost_summary.csv](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_cost_summary.csv).*
+*Hình 19. Đối soát chi phí trên cổng AWS Academy Learner Lab sau khi hóa đơn đồng bộ đủ 24h và `End Lab` (`AWS 🔴`): kết thúc Tuần 2 tổng chi phí là **`Used $0.2 of $50`** ([week2_cost_summary.csv](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/week2_cost_summary.csv)).*
+
+- **Tuần 3 (20/12/2026):** Toàn bộ Dashboard 5 khung và 4 CloudWatch Alarms được khai báo chung trong stack tạm thời `cassandra-dynamodb-week3` cùng 4 máy EC2 và bảng DynamoDB. Khi phiên thực nghiệm ~27 phút kết thúc, lệnh xóa stack đạt **`DELETE_COMPLETE`** đã giải phóng đồng thời cả máy ảo, ổ đĩa EBS `gp3` lẫn Dashboard/Alarms (tránh hoàn toàn khoản phí treo `$3,00/tháng` của Dashboard và `$0,40/tháng` của 4 Alarms giữa các buổi học). Chi phí tiêu dùng thực tế của phiên Tuần 3 ước tính **`~0,136 USD`** ([week3_cost_and_finops_summary.csv](tuan_3/docs/Bao_cao_tuan_3_CSV_24110345_24110348/week3_cost_and_finops_summary.csv), [aws_cost_explorer_week3.json](tuan_3/results/aws_cost_explorer_week3.json)).
 
 ### Phân công và thời gian đã xác nhận
 
-| Sinh viên | Phần việc chính | Tuần 1 | Tuần 2 | Tổng |
-| --- | --- | ---: | ---: | ---: |
-| Huỳnh Hồng Thủy (`24110345`) | CloudFormation IaC (nền tảng 19 tài nguyên & cụm EC2/DynamoDB), VPC 3 AZ, SG, S3/CW, điều phối SSM, dừng node test lỗi và teardown | 9,5 giờ | 9,0 giờ | 18,5 giờ |
-| Phạm Uyên Thư (`24110348`) | Lược đồ CQL & `pk`/`sk`, trình benchmark `run_benchmark.py` & `cassandra-stress`, phân tích CAP/FinOps, xuất CSV, dựng biểu đồ và viết báo cáo | 9,0 giờ | 9,0 giờ | 18,0 giờ |
-| Cả hai sinh viên | Thiết kế kiến trúc, triển khai & đo đạc trực tiếp trên AWS Learner Lab và hoàn thiện hồ sơ bàn giao | 18,5 giờ | 18,0 giờ | 36,5 giờ |
+| Sinh viên | Phần việc chính | Tuần 1 | Tuần 2 | Tuần 3 | Tổng |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Huỳnh Hồng Thủy (`24110345`) | CloudFormation IaC (nền tảng, cụm EC2/DynamoDB & bảo mật/giám sát), VPC 3 AZ, SG, CloudWatch Agent/Dashboard/Alarms, tự động hóa SSM và teardown | 9,5 giờ | 9,0 giờ | 9,5 giờ | 28,0 giờ |
+| Phạm Uyên Thư (`24110348`) | Lược đồ CQL & `pk`/`sk`, pipeline đối soát `SHA-256`, `cassandra-stress`, kiểm toán 15 chốt bảo mật, phân tích CAP/CloudWatch/FinOps, CSV/biểu đồ và báo cáo | 9,0 giờ | 9,0 giờ | 9,5 giờ | 27,5 giờ |
+| Cả hai sinh viên | Thiết kế kiến trúc, triển khai & đo đạc trực tiếp trên AWS Learner Lab và hoàn thiện hồ sơ bàn giao | 18,5 giờ | 18,0 giờ | 19,0 giờ | 55,5 giờ |
 
 Số giờ là tổng theo tuần đã được hai thành viên xác nhận; không chia ngược thành giờ từng ngày từ lịch sử commit. Đối chiếu công việc và sản phẩm tại [worklog tổng hợp](docs/WORKLOG.md) và [worklog.csv](worklog.csv).
 
@@ -261,16 +319,14 @@ Số giờ là tổng theo tuần đã được hai thành viên xác nhận; kh
 | Đường dẫn | Vai trò |
 | --- | --- |
 | [docs/](docs/README.md) | Kiến trúc 3 AZ, mô hình dữ liệu & CAP, hướng dẫn vận hành, đọc mã nguồn, worklog, danh mục CSV và chỉ mục minh chứng |
-| [tuan_1/infrastructure/](tuan_1/infrastructure/week1-foundation.yaml) | Template CloudFormation 19 tài nguyên nền tảng, DDL Cassandra `RF=3` (`cassandra-schema.cql`) và cấu hình bảng DynamoDB |
-| [tuan_1/scripts/](tuan_1/scripts/) | Bộ PowerShell `deploy.ps1` / `verify.ps1` / `cleanup.ps1`, công cụ thu thập bằng chứng Tuần 1, dựng biểu đồ và kiểm toán repository |
-| [tuan_1/docs/](tuan_1/docs/FINAL_REPORT.md) | Báo cáo nền tảng 5 chương Tuần 1, bộ 6 CSV chuẩn hóa, phân công và nhật ký Tuần 1 |
-| [tuan_1/results/](tuan_1/results/README.md) | Hai tệp JSON minh chứng trực tiếp từ AWS, tóm tắt triển khai và 6 biểu đồ PNG Tuần 1 |
-| [tuan_1/tests/](tuan_1/tests/test_week1_foundation.py) | Bộ kiểm thử đơn vị xác minh ràng buộc quota, bảo mật Security Group/S3, toán học Quorum và chống rò rỉ khóa bí mật |
-| [tuan_2/infrastructure/](tuan_2/infrastructure/week2-cluster.yaml) | Template CloudFormation Tuần 2 khởi tạo `3 × t3.large` (Cassandra `4.1.7`, `RF=3`) + `1 × t3.medium` (Driver) + bảng DynamoDB |
-| [tuan_2/scripts/](tuan_2/scripts/) | Chương trình đo đạc thực nghiệm `run_benchmark.py` (Cassandra vs DynamoDB) và `generate_week2_artifacts.py` (xuất 5 CSV & 4 PNG) |
-| [tuan_2/docs/](tuan_2/docs/FINAL_REPORT.md) | Báo cáo thực nghiệm Tuần 2 viết từ số đo mới và bộ 5 CSV kết quả ([Bao_cao_tuan_2_CSV_24110345_24110348/](tuan_2/docs/Bao_cao_tuan_2_CSV_24110345_24110348/)) |
-| [tuan_2/results/](tuan_2/results/) | Dữ liệu raw từng request (`healthy/`, `degraded/`), log `cassandra-stress`, JSON Cost Explorer, 4 biểu đồ PNG và 8 ảnh minh chứng Console/Learner Lab |
-| [.github/workflows/](.github/workflows/verify-repository.yml) | Quy trình GitHub Actions CI tự động kiểm toán toàn bộ kho mã nguồn trên mỗi lượt push/pull request |
+| [tuan_1/](tuan_1/README.md) | Hạ tầng nền tảng 19 tài nguyên (`week1-foundation.yaml`), lược đồ CQL/DynamoDB, kiểm chứng E2E, 6 CSV, 6 PNG và `9` unit tests |
+| [tuan_2/](tuan_2/README.md) | Cụm thực nghiệm `3×t3.large + 1×t3.medium` (`week2-cluster.yaml`), đo đạc đối sánh DynamoDB, tắt 1 node, phân tích `CL=ALL` & workload, 6 CSV, 4 PNG, 8 ảnh Console và `4` unit tests |
+| [tuan_3/infrastructure/](tuan_3/infrastructure/week3-monitoring-security.yaml) | Template CloudFormation Tuần 3 tích hợp `IMDSv2`, `EBS KMS`, `DynamoDB SSE+PITR`, `amazon-cloudwatch-agent`, Dashboard 5 khung, 4 Alarms và Log MetricFilter |
+| [tuan_3/scripts/](tuan_3/scripts/) | Pipeline đối soát `SHA-256` & SLI (`week3_integrated_pipeline.py`), kiểm toán bảo mật & CloudWatch (`collect_week3_telemetry.py`), tự động hóa SSM (`orchestrate_week3.ps1`) và dựng biểu đồ (`generate_week3_artifacts.py`) |
+| [tuan_3/docs/](tuan_3/docs/FINAL_REPORT.md) | Báo cáo thực nghiệm & phân tích cơ chế vận hành Tuần 3 cùng bộ 6 CSV chuẩn hóa ([Bao_cao_tuan_3_CSV_24110345_24110348/](tuan_3/docs/Bao_cao_tuan_3_CSV_24110345_24110348/)) |
+| [tuan_3/results/](tuan_3/results/README.md) | Dữ liệu raw 3 chặng (`Healthy/Degraded/Healed`), log `cassandra-stress` `10.000` ops, JSON Dashboard, manifest `SHA-256` và 6 biểu đồ/đồ thị AWS CloudWatch |
+| [tuan_3/tests/](tuan_3/tests/test_week3_monitoring_security.py) | Bộ kiểm thử đơn vị xác minh cứng hóa bảo mật IaC, `15/15` chốt kiểm toán live, chu trình tự phục hồi `CL=ALL` và dữ liệu CloudWatch |
+| [.github/workflows/](.github/workflows/verify-repository.yml) | Quy trình GitHub Actions CI tự động chạy kiểm toán SHA-256, `17` unit tests (Tuần 1–3) và `cfn-lint` cho cả 3 templates |
 
 ### Thứ tự đọc mã nguồn
 
@@ -296,27 +352,30 @@ Kiểm tra tính nhất quán của `docs/csv_catalog.csv` (18 tệp CSV kèm SH
 python tuan_1/scripts/repository_audit.py --check
 ```
 
-Chạy bộ kiểm thử đơn vị (unit tests) và tái tạo bộ bảng/biểu đồ Tuần 2 từ dữ liệu raw đã lưu:
+Chạy toàn bộ `17` kiểm thử đơn vị (Tuần 1–3) và tái tạo bộ bảng/biểu đồ từ dữ liệu raw đã lưu:
 
 ```powershell
 python -m unittest discover -s tuan_1/tests -v
-python tuan_2/scripts/generate_week2_artifacts.py
+python -m unittest discover -s tuan_2/tests -v
+python -m unittest discover -s tuan_3/tests -v
+python tuan_3/scripts/generate_week3_artifacts.py
 ```
 
-Khi có phiên **AWS Academy Learner Lab** đang hoạt động (cấu hình cục bộ ngoài repository), quy trình triển khai cụm Tuần 2, chạy đo đạc qua AWS SSM và thu hồi tài nguyên cuối phiên xem tại [tuan_2/infrastructure/week2-cluster.yaml](tuan_2/infrastructure/week2-cluster.yaml) và [hướng dẫn vận hành](docs/operation.md).
+Khi có phiên **AWS Academy Learner Lab** đang hoạt động (cấu hình cục bộ ngoài repository), quy trình triển khai cụm bảo mật & giám sát Tuần 3, chạy tự động hóa tự phục hồi qua AWS SSM và thu hồi tài nguyên cuối phiên xem tại [tuan_3/README.md](tuan_3/README.md) và [hướng dẫn vận hành](docs/operation.md).
 
 ## Kết luận toàn đồ án
 
-Hồ sơ Tuần 1–2 kết nối đầy đủ từ hạ tầng nền tảng CloudFormation 3 AZ, lược đồ dữ liệu theo truy vấn, đến số liệu thực nghiệm trên cụm **Apache Cassandra `3 × t3.large` (`RF = 3`)** đối sánh trực tiếp với **Amazon DynamoDB**:
+Hồ sơ Tuần 1–3 kết nối xuyên suốt từ hạ tầng nền tảng CloudFormation 3 AZ, lược đồ dữ liệu theo truy vấn, thực nghiệm định lý CAP trên cụm **Apache Cassandra `3 × t3.large` (`RF = 3`)** đối sánh **Amazon DynamoDB**, đến cứng hóa bảo mật Zero-Trust, giám sát đa tầng CloudWatch và tự động hóa tự phục hồi qua AWS SSM:
 
-- Ở trạng thái cụm khỏe mạnh (`3/3` node), **Cassandra `CL = QUORUM`** đạt độ trễ trung bình `8,249 ms` (ghi) và `9,610 ms` (đọc) trên ứng dụng đơn luồng, đồng thời đạt thông lượng **`1.891 op/s` (ghi)** và **`2.363 op/s` (đọc)** với `0` lỗi khi chạy đa luồng `cassandra-stress` (`16` threads). **Amazon DynamoDB** thể hiện ưu thế của dịch vụ quản lý hoàn toàn về độ ổn định độ trễ đuôi ở chiều đọc nhất quán mạnh (`STRONG_READ` `mean 4,749 ms`, `p99 = 6,658 ms`) và không tốn công vận hành cụm.
-- Khi chủ động dừng 1 node EC2 (`2/3` node còn sống), thực nghiệm xác nhận chính xác định lý CAP và bất đẳng thức Quorum ($W + R > N$): **`CL = QUORUM`** và **`CL = ONE`** duy trì **100% tính sẵn sàng**, trong khi **`CL = ALL`** giảm về **0% (`Unavailable`)**.
-- Toàn bộ tài nguyên tính phí của Tuần 2 đã được **teardown hoàn toàn** (`DELETE_COMPLETE`, `0` EC2, `0` DynamoDB còn lại) ngay sau khi đồng bộ bằng chứng về S3, giữ chi phí tiêu dùng thực tế quanh mức `~0,136 USD`. Tổng thời gian làm việc đã xác nhận của hai thành viên là **36,5 giờ** (Tuần 1: `18,5 giờ`; Tuần 2: `18,0 giờ`).
+- **Hiệu năng & Đánh đổi Kiến trúc:** Ở `CL = QUORUM`, cụm Cassandra đạt thông lượng đa luồng **`2.464 op/s` (ghi)** và **`2.567 op/s` (đọc)** với `0` lỗi ngay cả khi bật đồng thời mã hóa EBS `gp3` KMS và CloudWatch Unified Agent (`10s`); **Amazon DynamoDB** vượt trội về độ ổn định độ trễ đuôi (`StrongRead` `p99 = 6,66–6,86 ms`, độ trễ engine nội bộ chỉ `1,44–3,04 ms`) và triệt tiêu hoàn toàn công sức vận hành `nodetool repair`.
+- **Chịu lỗi CAP & Tự phục hồi (*Self-Healing*):** Khi dừng 1 node EC2 (`2/3` node còn sống), `CL = QUORUM` bảo toàn `100%` tính sẵn sàng và nhất quán mạnh ($W+R=4>3$), còn `CL = ALL` bị chặn tức thì tại RAM của Coordinator (`UnavailableException` `0%`); sau khi runbook SSM tự động khởi động lại node và chạy `nodetool repair -pr`, `CL = ALL` phục hồi về `100%` với `100%` bản ghi khớp mã băm `SHA-256`.
+- **Bảo mật, Giám sát SRE & FinOps:** Đạt **`15/15` chốt bảo mật live** (`IMDSv2`, `EBS KMS`, `DynamoDB SSE+PITR`, `Zero-SSH SSM`), chứng minh thực nghiệm vai trò bổ trợ giữa cảnh báo SLI tầng ứng dụng (`sli-unavailable-errors → ALARM`) và cảnh báo ngân sách CPU (`low-cpu-credit → ALARM` trên dòng burstable `t3`), đồng thời xóa sạch toàn bộ stack cuối mỗi phiên (`DELETE_COMPLETE`). Tổng thời gian làm việc đã xác nhận là **55,5 giờ** (Tuần 1: `18,5h`; Tuần 2: `18,0h`; Tuần 3: `19,0h`).
 
 ## Tài liệu chi tiết
 
 - [Hồ sơ và kết quả Tuần 1](tuan_1/README.md) · [Báo cáo nền tảng Tuần 1](tuan_1/docs/FINAL_REPORT.md)
-- [Hồ sơ và kết quả Tuần 2](tuan_2/README.md) · [Báo cáo thực nghiệm Tuần 2](tuan_2/docs/FINAL_REPORT.md)
+- [Hồ sơ và kết quả Tuần 2](tuan_2/README.md) · [Báo cáo thực nghiệm Tuần 2](tuan_2/docs/FINAL_REPORT.md) · [Phân tích chuyên sâu CL & Workload](tuan_2/docs/CONSISTENCY_AND_WORKLOAD_ANALYSIS.md)
+- [Hồ sơ và kết quả Tuần 3](tuan_3/README.md) · [Báo cáo Bảo mật, CloudWatch & Tự động hóa Tuần 3](tuan_3/docs/FINAL_REPORT.md)
 - [Báo cáo tổng hợp toàn đồ án](BAO_CAO.md)
 - [Danh mục minh chứng trực tiếp trên GitHub](docs/EVIDENCE_INDEX.md)
 - [Kiến trúc hệ thống và thiết kế mạng 3 AZ](docs/architecture.md)

@@ -17,6 +17,11 @@
 - [Bảng giờ công chuẩn hóa toàn khóa](../worklog.csv)
 - [Danh mục CSV kèm số dòng, số cột và mã băm SHA-256](csv_catalog.csv)
 
+## Hồ sơ bàn giao Tuần 3
+
+- [Trang tổng quan Tuần 3](../tuan_3/README.md) · [Báo cáo thực nghiệm & phân tích Tuần 3](../tuan_3/docs/FINAL_REPORT.md) · [Template Bảo mật & Giám sát CloudWatch](../tuan_3/infrastructure/week3-monitoring-security.yaml)
+- [Thư mục 6 bảng dữ liệu CSV Tuần 3](../tuan_3/docs/Bao_cao_tuan_3_CSV_24110345_24110348/) · [Sáu biểu đồ & đồ thị gốc AWS CloudWatch](../tuan_3/results/charts/) · [Runbook tự động hóa SSM](../tuan_3/scripts/orchestrate_week3.ps1)
+
 ## Hồ sơ bàn giao Tuần 2
 
 - [Trang tổng quan Tuần 2](../tuan_2/README.md) · [Báo cáo thực nghiệm Tuần 2](../tuan_2/docs/FINAL_REPORT.md) · [Template cụm EC2 & DynamoDB](../tuan_2/infrastructure/week2-cluster.yaml)
