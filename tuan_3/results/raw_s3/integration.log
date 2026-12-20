@@ -1,0 +1,11 @@
+{"ts": "2026-12-20T09:40:25.206832+00:00", "level": "INFO", "event": "STAGE_COMPLETE", "system": "Cassandra", "stage": "healthy_3_nodes", "cl": "ONE", "w_p95": 8.929, "r_p95": 11.9, "w_avail": 100.0}
+{"ts": "2026-12-20T09:40:29.251415+00:00", "level": "INFO", "event": "STAGE_COMPLETE", "system": "Cassandra", "stage": "healthy_3_nodes", "cl": "QUORUM", "w_p95": 9.557, "r_p95": 13.851, "w_avail": 100.0}
+{"ts": "2026-12-20T09:40:32.921044+00:00", "level": "INFO", "event": "STAGE_COMPLETE", "system": "Cassandra", "stage": "healthy_3_nodes", "cl": "ALL", "w_p95": 11.285, "r_p95": 11.334, "w_avail": 100.0}
+{"ts": "2026-12-20T09:40:37.401111+00:00", "level": "INFO", "event": "STAGE_COMPLETE", "system": "DynamoDB", "stage": "healthy_managed", "w_p95": 6.87}
+{"ts": "2026-12-20T09:51:03.499398+00:00", "level": "INFO", "event": "STAGE_COMPLETE", "system": "Cassandra", "stage": "degraded_2_nodes", "cl": "ONE", "w_p95": 4.7, "r_p95": 5.558, "w_avail": 100.0}
+{"ts": "2026-12-20T09:51:05.249193+00:00", "level": "INFO", "event": "STAGE_COMPLETE", "system": "Cassandra", "stage": "degraded_2_nodes", "cl": "QUORUM", "w_p95": 5.406, "r_p95": 4.985, "w_avail": 100.0}
+{"ts": "2026-12-20T09:51:05.985970+00:00", "level": "ERROR", "event": "UNAVAILABLE_FAULT", "stage": "degraded_2_nodes", "op": "WRITE", "cl": "ALL", "errors": 200, "exc": "Unavailable"}
+{"ts": "2026-12-20T09:51:06.592392+00:00", "level": "ERROR", "event": "UNAVAILABLE_FAULT", "stage": "degraded_2_nodes", "op": "READ", "cl": "ALL", "errors": 200, "exc": "Unavailable"}
+{"ts": "2026-12-20T09:51:06.609315+00:00", "level": "INFO", "event": "STAGE_COMPLETE", "system": "Cassandra", "stage": "degraded_2_nodes", "cl": "ALL", "w_p95": 0.0, "r_p95": 0.0, "w_avail": 0.0}
+{"ts": "2026-12-20T09:53:33.120043+00:00", "level": "INFO", "event": "STAGE_COMPLETE", "system": "Cassandra", "stage": "healed_3_nodes", "cl": "QUORUM", "w_p95": 9.632, "r_p95": 9.163, "w_avail": 100.0}
+{"ts": "2026-12-20T09:53:34.185411+00:00", "level": "INFO", "event": "STAGE_COMPLETE", "system": "Cassandra", "stage": "healed_3_nodes", "cl": "ALL", "w_p95": 6.715, "r_p95": 8.812, "w_avail": 100.0}

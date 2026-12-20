@@ -1,0 +1,16 @@
+check_id,security_domain,target_resource,control_description,expected_state,observed_state,status
+SEC-01,EC2 Metadata Hardening,4 EC2 Instances,"Enforce IMDSv2 session tokens (HttpTokens=required, hop=1)",4/4 required,4/4 required,PASS
+SEC-02,Storage Encryption at Rest,4 EBS gp3 Volumes (98 GiB),All EBS gp3 root/data volumes encrypted with AWS KMS AES-256,4/4 Encrypted=True (<=100 GiB),4/4 Encrypted (98 GiB),PASS
+SEC-03,Observability Granularity,4 EC2 Instances,EC2 1-minute Detailed Monitoring enabled on cluster & driver,4/4 enabled,4/4 enabled,PASS
+SEC-04,IAM Least-Privilege Compliance,LabInstanceProfile,Use pre-provisioned Learner Lab profile without creating IAM users/roles,4/4 LabInstanceProfile,4/4 attached,PASS
+SEC-05,Zero-SSH Surface,4 EC2 Instances,No SSH keypair attached; remote management exclusively via AWS SSM,0 SSH KeyPairs,0 KeyPairs,PASS
+SEC-06,SSM Agent Connectivity,AWS Systems Manager Fleet,All 4 EC2 nodes managed online via SSM over HTTPS 443,4/4 Online,4/4 Online,PASS
+SEC-07,Network Micro-Segmentation,"sg-016c740b1b99c1cf3,sg-04925539a7da21b24",Zero public CIDR (0.0.0.0/0 or ::/0) inbound rules on cluster & driver SGs,0 public rules,0 public rules,PASS
+SEC-08,Port Hardening,"sg-016c740b1b99c1cf3,sg-04925539a7da21b24",Zero inbound TCP/22 rules; CQL 9042 & Gossip 7000-7001 SG-scoped only,0 port-22 rules,0 port-22 rules,PASS
+SEC-09,DynamoDB Encryption at Rest,cassandra-dynamodb-lab-events,Server-Side Encryption (SSE) enabled on managed event-log table,ENABLED,ENABLED,PASS
+SEC-10,DynamoDB Backup Resilience,cassandra-dynamodb-lab-events,Point-In-Time Recovery (PITR) continuous 35-day backup enabled,ENABLED,ENABLED,PASS
+SEC-11,S3 Public Access Block,cassandra-dynamodb-lab-263713650682-us-east-1-evidence,All 4 S3 Block Public Access guardrails enforced,4/4 True,BPA=True,PASS
+SEC-12,S3 Encryption & Versioning,cassandra-dynamodb-lab-263713650682-us-east-1-evidence,Default AES256 encryption and object versioning active for immutable evidence,AES256 + Enabled,AES256 + Enabled,PASS
+SEC-13,S3 TLS-Only Transport,cassandra-dynamodb-lab-263713650682-us-east-1-evidence,Bucket policy denies all non-HTTPS (aws:SecureTransport=false) requests,DenyInsecureTransport present,HTTPS-only=True,PASS
+SEC-14,IaC IAM Guardrail,cassandra-dynamodb-week3,Zero AWS::IAM::* resources declared in Week 3 CloudFormation stack,0 IAM resources,0 IAM resources,PASS
+SEC-15,Cost & Asset Tag Governance,cassandra-dynamodb-week3 EC2 Fleet,All 6 mandatory governance tags (Owner=24110345-24110348) applied,4/4 tagged (6/6 keys),AllTagged=True,PASS

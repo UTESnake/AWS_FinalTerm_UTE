@@ -1,0 +1,11 @@
+component_type,name,namespace_or_group,metric_or_stream,current_state,threshold_rule,history_evidence
+CloudWatchAlarm,cassandra-dynamodb-lab-cassandra-high-cpu,AWS/EC2,CPUUtilization,OK,GreaterThanThreshold 75.0 (Period=60s),Alarm updated from INSUFFICIENT_DATA to OK
+CloudWatchAlarm,cassandra-dynamodb-lab-cassandra-low-cpu-credit,AWS/EC2,CPUCreditBalance,ALARM,LessThanThreshold 20.0 (Period=60s),Alarm updated from OK to ALARM; Alarm updated from INSUFFICIENT_DATA to OK
+CloudWatchAlarm,cassandra-dynamodb-lab-dynamodb-system-errors,AWS/DynamoDB,SystemErrors,OK,GreaterThanOrEqualToThreshold 1.0 (Period=60s),Alarm updated from INSUFFICIENT_DATA to OK
+CloudWatchAlarm,cassandra-dynamodb-lab-sli-unavailable-errors,CassandraDynamoDBLab/SLI,UnavailableErrorCount,ALARM,GreaterThanOrEqualToThreshold 1.0 (Period=60s),Alarm updated from OK to ALARM; Alarm updated from INSUFFICIENT_DATA to OK
+CloudWatchDashboard,cassandra-dynamodb-lab-week3-observability,AWS::CloudWatch::Dashboard,5 multi-service widgets,ACTIVE,EC2 + CWAgent + SLI + DynamoDB,DashboardArn=arn:aws:cloudwatch::263713650682:dashboard/cassandra-dynamodb-lab-week3-observability
+CloudWatchLogStream,driver-integration-i-0cd0c5cb1030f1999,/aws/cassandra-dynamodb/cassandra-dynamodb-lab,storedBytes=0,STREAMING,Retention=7d,lastEventTimestamp=1797759633109
+CloudWatchLogStream,cassandra-node-i-0a3605dc89aaf5ce2,/aws/cassandra-dynamodb/cassandra-dynamodb-lab,storedBytes=0,STREAMING,Retention=7d,lastEventTimestamp=1797759421533
+CloudWatchLogStream,cassandra-node-i-0829d3743d1390b5e,/aws/cassandra-dynamodb/cassandra-dynamodb-lab,storedBytes=0,STREAMING,Retention=7d,lastEventTimestamp=1797759358088
+CloudWatchLogStream,cassandra-node-i-0075b6093c4024cec,/aws/cassandra-dynamodb/cassandra-dynamodb-lab,storedBytes=0,STREAMING,Retention=7d,lastEventTimestamp=1797759310504
+CloudWatchLogStream,week1-foundation-verification,/aws/cassandra-dynamodb/cassandra-dynamodb-lab,storedBytes=0,STREAMING,Retention=7d,lastEventTimestamp=1796649967565

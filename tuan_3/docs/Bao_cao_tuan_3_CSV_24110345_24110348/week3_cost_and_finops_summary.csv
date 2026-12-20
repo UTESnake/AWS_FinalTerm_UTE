@@ -1,0 +1,6 @@
+cost_category,billing_formula,amount_usd,finops_governance_note
+AWS Cost Explorer Cumulative Reported (2026-12-01 to 2026-12-20),Live AWS Cost Explorer API UnblendedCost across all services,0.1625,Includes settled Week 1-2 usage; Week 3 session (~0.45h) settles within 24h billing cycle
+"Week 3 EC2 Compute (3x t3.large + 1x t3.medium, ~0.45h active)",(3 * $0.0832/h + 1 * $0.0416/h) * 0.45h,0.1310,Per-second Linux billing; terminated to 0 instances via stack delete at session end
+"Week 3 Encrypted EBS gp3 (98 GiB, ~0.45h active)",98 GiB * $0.08/GiB-month * (0.45 / 730),0.0048,DeleteOnTermination=true prevents orphaned volume charges between lab sessions
+"CloudWatch Observability (4 Alarms, 1 Dashboard, Custom Metrics & Logs)","Prorated <1h active + Free Tier eligible (first 10 custom metrics, 10 alarms, 3 dashboards)",0.0000,"Deleting stack removes Dashboard & Alarms immediately, avoiding $3.00+$0.40/month idle drift"
+"DynamoDB On-Demand + PITR (cassandra-dynamodb-lab-events, ~0.45h)",300 PutItem + 600 Query PAY_PER_REQUEST + PITR on <1 MB table,0.0006,Table deleted with stack teardown; zero ongoing storage or PITR charges

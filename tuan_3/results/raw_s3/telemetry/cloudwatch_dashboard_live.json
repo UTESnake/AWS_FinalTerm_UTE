@@ -1,0 +1,226 @@
+{
+  "widgets": [
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "EC2 CPU Utilization (%) - 3 Cassandra Nodes & Driver",
+        "region": "us-east-1",
+        "period": 60,
+        "stat": "Average",
+        "metrics": [
+          [
+            "AWS/EC2",
+            "CPUUtilization",
+            "InstanceId",
+            "i-0a3605dc89aaf5ce2",
+            {
+              "label": "Cassandra Node 1 (1a)"
+            }
+          ],
+          [
+            "...",
+            "i-0075b6093c4024cec",
+            {
+              "label": "Cassandra Node 2 (1b)"
+            }
+          ],
+          [
+            "...",
+            "i-0829d3743d1390b5e",
+            {
+              "label": "Cassandra Node 3 (1c)"
+            }
+          ],
+          [
+            "...",
+            "i-0cd0c5cb1030f1999",
+            {
+              "label": "Driver (t3.medium)"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Burstable t3 CPU Credit Balance & Usage",
+        "region": "us-east-1",
+        "period": 60,
+        "stat": "Average",
+        "metrics": [
+          [
+            "AWS/EC2",
+            "CPUCreditBalance",
+            "InstanceId",
+            "i-0a3605dc89aaf5ce2",
+            {
+              "label": "Node 1 Credit Balance"
+            }
+          ],
+          [
+            "...",
+            "i-0075b6093c4024cec",
+            {
+              "label": "Node 2 Credit Balance"
+            }
+          ],
+          [
+            "...",
+            "i-0829d3743d1390b5e",
+            {
+              "label": "Node 3 Credit Balance"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 6,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "CloudWatch Agent: RAM Used (%) & Disk I/O Wait",
+        "region": "us-east-1",
+        "period": 60,
+        "stat": "Average",
+        "metrics": [
+          [
+            "CassandraDynamoDBLab/Week3",
+            "mem_used_percent",
+            "InstanceId",
+            "i-0a3605dc89aaf5ce2",
+            {
+              "label": "Node 1 RAM %"
+            }
+          ],
+          [
+            "...",
+            "i-0075b6093c4024cec",
+            {
+              "label": "Node 2 RAM %"
+            }
+          ],
+          [
+            "...",
+            "i-0829d3743d1390b5e",
+            {
+              "label": "Node 3 RAM %"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 6,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Application SLI: p95 Latency (ms) & Unavailable Faults",
+        "region": "us-east-1",
+        "period": 60,
+        "stat": "Average",
+        "metrics": [
+          [
+            "CassandraDynamoDBLab/SLI",
+            "WriteLatencyP95Ms",
+            "Cluster",
+            "cassandra-dynamodb-lab",
+            "Engine",
+            "Cassandra-QUORUM"
+          ],
+          [
+            "...",
+            "DynamoDB-PutItem"
+          ],
+          [
+            "CassandraDynamoDBLab/SLI",
+            "ReadLatencyP95Ms",
+            "Cluster",
+            "cassandra-dynamodb-lab",
+            "Engine",
+            "Cassandra-QUORUM"
+          ],
+          [
+            "...",
+            "DynamoDB-StrongRead"
+          ],
+          [
+            "CassandraDynamoDBLab/SLI",
+            "UnavailableErrorCount",
+            "Cluster",
+            "cassandra-dynamodb-lab",
+            {
+              "stat": "Sum",
+              "yAxis": "right"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 12,
+      "width": 24,
+      "height": 6,
+      "properties": {
+        "title": "DynamoDB Consumed Write/Read Units & Request Latency (ms)",
+        "region": "us-east-1",
+        "period": 60,
+        "metrics": [
+          [
+            "AWS/DynamoDB",
+            "ConsumedWriteCapacityUnits",
+            "TableName",
+            "cassandra-dynamodb-lab-events",
+            {
+              "stat": "Sum"
+            }
+          ],
+          [
+            "AWS/DynamoDB",
+            "ConsumedReadCapacityUnits",
+            "TableName",
+            "cassandra-dynamodb-lab-events",
+            {
+              "stat": "Sum"
+            }
+          ],
+          [
+            "AWS/DynamoDB",
+            "SuccessfulRequestLatency",
+            "TableName",
+            "cassandra-dynamodb-lab-events",
+            "Operation",
+            "PutItem",
+            {
+              "stat": "Average",
+              "yAxis": "right"
+            }
+          ],
+          [
+            "...",
+            "Query",
+            {
+              "stat": "Average",
+              "yAxis": "right"
+            }
+          ]
+        ]
+      }
+    }
+  ]
+}

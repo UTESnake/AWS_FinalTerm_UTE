@@ -1,0 +1,48 @@
+namespace,metric_name,dimension_target,sample_minutes,avg_value,min_value,max_value,sum_value,unit
+AWS/EC2,CPUUtilization,CassandraNode1 (i-0a3605dc89aaf5ce2),22,8.112,0.043,40.276,178.468,Percent
+AWS/EC2,CPUCreditBalance,CassandraNode1 (i-0a3605dc89aaf5ce2),4,4.015,0.483,7.54,16.06,Count
+AWS/EC2,CPUCreditUsage,CassandraNode1 (i-0a3605dc89aaf5ce2),4,0.919,0.626,1.738,3.677,Count
+AWS/EC2,NetworkIn,CassandraNode1 (i-0a3605dc89aaf5ce2),21,12443013.048,5106.0,245796438.0,261303274.0,Bytes
+AWS/EC2,NetworkOut,CassandraNode1 (i-0a3605dc89aaf5ce2),21,578908.048,7511.0,2878749.0,12157069.0,Bytes
+CassandraDynamoDBLab/Week3,mem_used_percent,CassandraNode1 (i-0a3605dc89aaf5ce2),19,59.263,3.221,61.223,6475.875,Percent
+CassandraDynamoDBLab/Week3,netstat_tcp_established,CassandraNode1 (i-0a3605dc89aaf5ce2),19,16.695,1.0,26.0,1862.0,Count
+AWS/EC2,CPUUtilization,CassandraNode2 (i-0075b6093c4024cec),21,6.668,0.012,32.853,140.024,Percent
+AWS/EC2,CPUCreditBalance,CassandraNode2 (i-0075b6093c4024cec),4,4.153,0.591,7.816,16.613,Count
+AWS/EC2,CPUCreditUsage,CassandraNode2 (i-0075b6093c4024cec),4,0.792,0.503,1.394,3.168,Count
+AWS/EC2,NetworkIn,CassandraNode2 (i-0075b6093c4024cec),21,17548757.571,5824.0,300661870.0,368523909.0,Bytes
+AWS/EC2,NetworkOut,CassandraNode2 (i-0075b6093c4024cec),21,560723.81,15195.0,2828560.0,11775200.0,Bytes
+CassandraDynamoDBLab/Week3,mem_used_percent,CassandraNode2 (i-0075b6093c4024cec),19,57.413,3.083,60.949,6299.736,Percent
+CassandraDynamoDBLab/Week3,netstat_tcp_established,CassandraNode2 (i-0075b6093c4024cec),19,15.202,1.0,23.0,1694.0,Count
+AWS/EC2,CPUUtilization,CassandraNode3 (i-0829d3743d1390b5e),22,9.898,0.001,46.246,217.766,Percent
+AWS/EC2,CPUCreditBalance,CassandraNode3 (i-0829d3743d1390b5e),4,3.831,1.052,7.207,15.325,Count
+AWS/EC2,CPUCreditUsage,CassandraNode3 (i-0829d3743d1390b5e),4,1.022,0.53,1.721,4.086,Count
+AWS/EC2,NetworkIn,CassandraNode3 (i-0829d3743d1390b5e),20,3383628.8,657.0,56182970.0,67672576.0,Bytes
+AWS/EC2,NetworkOut,CassandraNode3 (i-0829d3743d1390b5e),20,575769.8,727.0,2944289.0,11515396.0,Bytes
+CassandraDynamoDBLab/Week3,mem_used_percent,CassandraNode3 (i-0829d3743d1390b5e),19,45.88,3.147,60.941,5213.277,Percent
+CassandraDynamoDBLab/Week3,netstat_tcp_established,CassandraNode3 (i-0829d3743d1390b5e),19,13.923,1.0,24.0,1578.0,Count
+AWS/EC2,CPUUtilization,DriverNode (i-0cd0c5cb1030f1999),22,3.778,0.15,27.939,83.111,Percent
+AWS/EC2,CPUCreditBalance,DriverNode (i-0cd0c5cb1030f1999),4,2.786,0.148,5.239,11.143,Count
+AWS/EC2,CPUCreditUsage,DriverNode (i-0cd0c5cb1030f1999),4,0.578,0.088,1.395,2.311,Count
+AWS/EC2,NetworkIn,DriverNode (i-0cd0c5cb1030f1999),21,18031670.714,723.0,314994817.0,378665085.0,Bytes
+AWS/EC2,NetworkOut,DriverNode (i-0cd0c5cb1030f1999),21,771703.857,793.0,3597037.0,16205781.0,Bytes
+CassandraDynamoDBLab/Week3,mem_used_percent,DriverNode (i-0cd0c5cb1030f1999),19,9.793,6.925,14.09,1081.076,Percent
+AWS/DynamoDB,ConsumedWriteCapacityUnits,TableName=cassandra-dynamodb-lab-events,20,0.1,0.0,2.0,600.0,Count
+AWS/DynamoDB,ConsumedReadCapacityUnits,TableName=cassandra-dynamodb-lab-events,20,0.037,0.0,1.0,450.0,Count
+AWS/DynamoDB,SuccessfulRequestLatency,"TableName=cassandra-dynamodb-lab-events,Operation=PutItem",1,3.043,2.123,38.465,912.935,Milliseconds
+AWS/DynamoDB,SuccessfulRequestLatency,"TableName=cassandra-dynamodb-lab-events,Operation=Query",1,1.435,0.847,20.572,861.111,Milliseconds
+CassandraDynamoDBLab/SLI,WriteLatencyP95Ms,"Cluster=cassandra-dynamodb-lab,Engine=Cassandra-ONE",2,6.815,4.7,8.929,13.629,Milliseconds
+CassandraDynamoDBLab/SLI,ReadLatencyP95Ms,"Cluster=cassandra-dynamodb-lab,Engine=Cassandra-ONE",2,8.729,5.558,11.9,17.458,Milliseconds
+CassandraDynamoDBLab/SLI,AvailabilityPct,"Cluster=cassandra-dynamodb-lab,Engine=Cassandra-ONE",2,100.0,100.0,100.0,400.0,Percent
+CassandraDynamoDBLab/SLI,WriteLatencyP95Ms,"Cluster=cassandra-dynamodb-lab,Engine=Cassandra-QUORUM",2,7.482,5.406,9.557,14.963,Milliseconds
+CassandraDynamoDBLab/SLI,ReadLatencyP95Ms,"Cluster=cassandra-dynamodb-lab,Engine=Cassandra-QUORUM",2,9.418,4.985,13.851,18.836,Milliseconds
+CassandraDynamoDBLab/SLI,AvailabilityPct,"Cluster=cassandra-dynamodb-lab,Engine=Cassandra-QUORUM",2,100.0,100.0,100.0,400.0,Percent
+CassandraDynamoDBLab/SLI,WriteLatencyP95Ms,"Cluster=cassandra-dynamodb-lab,Engine=Cassandra-ALL",1,11.285,11.285,11.285,11.285,Milliseconds
+CassandraDynamoDBLab/SLI,ReadLatencyP95Ms,"Cluster=cassandra-dynamodb-lab,Engine=Cassandra-ALL",1,11.334,11.334,11.334,11.334,Milliseconds
+CassandraDynamoDBLab/SLI,AvailabilityPct,"Cluster=cassandra-dynamodb-lab,Engine=Cassandra-ALL",2,50.0,0.0,100.0,200.0,Percent
+CassandraDynamoDBLab/SLI,WriteLatencyP95Ms,"Cluster=cassandra-dynamodb-lab,Engine=DynamoDB-PutItem",1,6.87,6.87,6.87,6.87,Milliseconds
+CassandraDynamoDBLab/SLI,AvailabilityPct,"Cluster=cassandra-dynamodb-lab,Engine=DynamoDB-PutItem",1,100.0,100.0,100.0,100.0,Percent
+CassandraDynamoDBLab/SLI,ReadLatencyP95Ms,"Cluster=cassandra-dynamodb-lab,Engine=DynamoDB-EventualRead",1,5.203,5.203,5.203,5.203,Milliseconds
+CassandraDynamoDBLab/SLI,AvailabilityPct,"Cluster=cassandra-dynamodb-lab,Engine=DynamoDB-EventualRead",1,100.0,100.0,100.0,100.0,Percent
+CassandraDynamoDBLab/SLI,ReadLatencyP95Ms,"Cluster=cassandra-dynamodb-lab,Engine=DynamoDB-StrongRead",1,5.038,5.038,5.038,5.038,Milliseconds
+CassandraDynamoDBLab/SLI,AvailabilityPct,"Cluster=cassandra-dynamodb-lab,Engine=DynamoDB-StrongRead",1,100.0,100.0,100.0,100.0,Percent
+CassandraDynamoDBLab/SLI,UnavailableErrorCount,Cluster=cassandra-dynamodb-lab,2,33.333,0.0,200.0,400.0,Count

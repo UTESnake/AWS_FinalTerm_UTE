@@ -1,0 +1,87 @@
+{
+  "generated_at_utc": "2026-12-20T09:53:31.380969+00:00",
+  "bucket": "cassandra-dynamodb-lab-263713650682-us-east-1-evidence",
+  "s3_prefix": "week3/",
+  "files": [
+    {
+      "relative_path": "READY",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relative_path": "collect_week3_telemetry.py",
+      "size_bytes": 18952,
+      "sha256": "3a70d7138c91f28189eda8dc48700af4e3ac651540f0d3da1c20b9db40e7d11c"
+    },
+    {
+      "relative_path": "integration.log",
+      "size_bytes": 1730,
+      "sha256": "44dcad74c05240a09e71a6ad2d1dc6b5fa147cca1520e10e7d8725308bc2a8a7"
+    },
+    {
+      "relative_path": "telemetry/aws_cw_widget_agent_memory_and_sli.png",
+      "size_bytes": 38796,
+      "sha256": "b47ea4936b634fabce00bf0536d606915de61391e270c99afe2148244e7924f0"
+    },
+    {
+      "relative_path": "telemetry/aws_cw_widget_cpu_and_credits.png",
+      "size_bytes": 60776,
+      "sha256": "c7c0e977f4cf06a17ba04502d3faea135447f4cb8a49da88a7a928ae83090d08"
+    },
+    {
+      "relative_path": "telemetry/cloudwatch_dashboard_live.json",
+      "size_bytes": 5006,
+      "sha256": "275903882ec4bd7c98363f373f326f955d8592f60ecc35c3ffd68654d4f5630f"
+    },
+    {
+      "relative_path": "telemetry/week3_alarms_and_logs_audit.csv",
+      "size_bytes": 2002,
+      "sha256": "2852e083293b77dea5e14909ec39313cc18f6654e34ec644461d2be8662919ea"
+    },
+    {
+      "relative_path": "telemetry/week3_cloudwatch_metrics.csv",
+      "size_bytes": 5529,
+      "sha256": "a937be58210098867b9d5a1e7c41b581e6bf8495d287e96ba3bb47ff5ce82a6a"
+    },
+    {
+      "relative_path": "telemetry/week3_security_compliance_audit.csv",
+      "size_bytes": 2563,
+      "sha256": "699f4216531b71f18469ba309107db681a73446140ec2b1c08969219a08e057a"
+    },
+    {
+      "relative_path": "w3_degraded_2_nodes_raw.csv",
+      "size_bytes": 75891,
+      "sha256": "bd261166cd50c81cad013562cbfe02515018450c09d7774afbe965161b7423fc"
+    },
+    {
+      "relative_path": "w3_degraded_2_nodes_summary.csv",
+      "size_bytes": 818,
+      "sha256": "fc26d6ece3adea3ed94a3ffcca21c780455c4d0108a3a12852e36c872a2f555a"
+    },
+    {
+      "relative_path": "w3_healthy_3_nodes_raw.csv",
+      "size_bytes": 172947,
+      "sha256": "f9a1ad8b7f487a96defd5cf404e02ddf24e5558352476c9f1b2c972702a61f16"
+    },
+    {
+      "relative_path": "w3_healthy_3_nodes_summary.csv",
+      "size_bytes": 1233,
+      "sha256": "4ff597a7e6929cf771dc0984e9dfda59ae15cf8fb65c16e2f5e3ae9327eec5c4"
+    },
+    {
+      "relative_path": "w3_stress_read_quorum.log",
+      "size_bytes": 3972,
+      "sha256": "1d1b9b50c0a0056d614e6af42910572c3f07c6ece0e94a522c90b0a8a5c0e485"
+    },
+    {
+      "relative_path": "w3_stress_write_quorum.log",
+      "size_bytes": 4135,
+      "sha256": "febad486960fcbd43882df2e77192c4b3dd7789bc32a6679625fdef888268faa"
+    },
+    {
+      "relative_path": "week3_integrated_pipeline.py",
+      "size_bytes": 14613,
+      "sha256": "104924d90ea994a5262e35d1214272db502e27f91402c8148e7ffa59f17a6b3a"
+    }
+  ]
+}
