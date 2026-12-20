@@ -2,6 +2,7 @@
 *.csv -text whitespace=cr-at-eol
 tuan_1/results/** -text whitespace=cr-at-eol
 tuan_2/results/** -text whitespace=cr-at-eol
+tuan_3/results/** -text whitespace=cr-at-eol
 *.docx binary
 *.pdf binary
 *.xlsx binary
