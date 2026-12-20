@@ -127,6 +127,18 @@ class TestWeek3MonitoringSecurity(unittest.TestCase):
             p = CHART_W3_DIR / cname
             self.assertTrue(p.exists() and p.stat().st_size > 1000, f"Missing Week 3 chart: {cname}")
 
+        shot_dir = REPO_ROOT / "tuan_3" / "results" / "screenshots"
+        expected_shots = [
+            "01_s3_week3_objects.jpg",
+            "02_cloudwatch_log_streams.jpg",
+            "03_cfn_week3_delete_complete.jpg",
+            "04_ec2_week3_terminated.jpg",
+            "05_aws_billing_mtd_0_16.jpg",
+        ]
+        for sname in expected_shots:
+            p = shot_dir / sname
+            self.assertTrue(p.exists() and p.stat().st_size > 1000, f"Missing Week 3 screenshot: {sname}")
+
 
 if __name__ == "__main__":
     unittest.main()
