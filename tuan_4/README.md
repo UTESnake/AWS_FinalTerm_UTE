@@ -21,15 +21,17 @@ Tuần 4 hoàn thiện **Phase 1** của đồ án trên **AWS Academy Learner L
 
 Tổng **18,5 giờ** trong Tuần 4 đã được hai thành viên thống nhất xác nhận (**lũy kế 4 tuần: 74,0 giờ**). Xem [Nhật ký Tuần 4](docs/WORKLOG.md) · [CSV giờ công](worklog.csv) · [Phân công Tuần 4](docs/PHAN_CONG.md).
 
-## Kết quả nổi bật Tuần 4 (`29/12/2026`)
+## Kết quả triển khai, tối ưu chi phí, nghiệm thu và dọn dẹp thực tế trên AWS (`29/12/2026`)
 
-| Hạng mục kiểm chứng | Kết quả thực tế trên AWS (`us-east-1`) | Phân tích kỹ thuật ngắn gọn |
+| Nhóm hạng mục | Định danh thực tế trên AWS (`us-east-1`) | Trạng thái / Chỉ số đo đạc trực tiếp |
 | --- | --- | --- |
-| **Nghiệm thu AP1–AP4 (1.000 sự kiện LogHub Apache)** | **100% PASS** cả 8 tổ hợp (`0` lỗi, `100%` khớp `SHA-256`, `0` lệnh `Scan` trên DynamoDB) | Cassandra nhanh hơn ở ghi (`197,27` vs `170,73 ops/s`) và đọc dải 50 dòng `AP3` (`12,36` vs `15,84 ms`); DynamoDB thắng ở `AP4` `GetItem` (`6,21` vs `8,50 ms`) và `p99` ghi (`9,46` vs `15,21 ms`) |
-| **Phát hiện FinOps `2 WCU/ghi` trên DynamoDB** | `1.000` `PutItem` tiêu thụ **`2.000,0 WCU`** (`970,0 RCU` cho AP2–AP4) | Payload `1.024 B` cộng metadata (`pk/sk/checksum/ttl_epoch`) nâng tổng Item lên `~1,35 KB > 1 KB` → làm tròn lên `2 WCU`, tăng gấp đôi phí ghi nếu không nén hoặc rút gọn tên trường |
-| **Hồi quy chịu lỗi CAP (`3/3 → 2/3 → 3/3`)** | `ONE` & `QUORUM`: **`100% → 100% → 100%`**; `ALL`: **`100% → 0% → 100%`** | `nodetool repair -pr eventlog` hoàn tất `< 1s`, đưa `CL=ALL` về `100%` |
-| **Chi phí thực tế & Break-Even TCO** | AWS Cost Explorer MTD: **`$0,3436 / $50,00`** (`0,69%` ngân sách); Break-Even **`~45 ops/s`** (On-Demand) & **`~225 ops/s`** (Provisioned) | Dưới `225 ops/s` ưu tiên DynamoDB; trên `225 ops/s` liên tục, Cassandra `3×m6i.large` (1-Yr SP) rẻ hơn `5,7× – 27,8×` |
-| **Dọn dẹp Zero-Leak (`8/8 PASS`)** | `cassandra-dynamodb-week4` đạt **`DELETE_COMPLETE`**; `0` EC2, `0` EBS mồ côi, `0` EIP, `0` NAT, `0` DynamoDB, `0` Alarm/Dashboard | Chỉ giữ `cassandra-dynamodb-week1` (`$0,00/giờ`) lưu trữ S3 Evidence phục vụ chấm điểm |
+| **CloudFormation Stack** | `cassandra-dynamodb-week4` | `CREATE_COMPLETE` (11 tài nguyên tối ưu chi phí), cuối phiên đã thu hồi **`DELETE_COMPLETE`** |
+| **Cụm Cassandra (`3 × t3.large`)** | `i-0df58747426a1fdbc` (`10.20.10.234`, `1a`), `i-0dff8ce945e28e1c2` (`10.20.20.125`, `1b`), `i-06eb71708f8119b3e` (`10.20.30.142`, `1c`) | `IMDSv2=required`, **`3 × 20 GiB gp3 Encrypted`** (`68/100 GiB`, `-30,6%` EBS), Basic Monitoring (`$0`), CW Agent `60s`, cả 3 đạt `UN` |
+| **Driver & DynamoDB** | `i-0ad905ae00e4015ba` (`t3.medium`, `us-east-1a`, `8 GiB gp3 Encrypted`) · `cassandra-dynamodb-lab-events` | DynamoDB bật `SSE=ENABLED` + `PITR=ENABLED` + **`TTL=ENABLED (ttl_epoch)`**; tiêu thụ `2.000,0 WCU` (`2 WCU/ghi` do Item `~1,35 KB > 1 KB`) và `970,0 RCU` |
+| **Nghiệm thu `AP1–AP4` & LogHub Apache** | `1.000` ghi `AP1` + `30` `AP2` (`DESC 25`) + `30` `AP3` (dải `50`) + `100` `AP4` ([week4_access_patterns_acceptance.csv](docs/Bao_cao_tuan_4_CSV_24110345_24110348/week4_access_patterns_acceptance.csv)) | **`100% PASS`** cả 8 tổ hợp (`0` lệnh `Scan`, `100%` khớp `SHA-256`); Cassandra thắng `AP1` (`197,27 ops/s`) & `AP3` (`12,36 ms`), DynamoDB thắng `AP4` (`6,21 ms`) & `p99` ghi (`9,46 ms`) |
+| **Hồi quy CAP (`Healthy → Fault → Healed`)** | `100` ops/mức (`3/3`) → dừng Node 3 `100` ops (`2/3`) → bật lại + `nodetool repair -pr` `100` ops (`3/3`) | `ONE` & `QUORUM` giữ **`100% → 100% → 100%`**; `ALL` biến thiên **`100% → 0% (fail-fast 4,0–4,8 ms) → 100%`** (`repair` xong `< 1s`) |
+| **Chi phí thực tế & Điểm hòa vốn TCO** | AWS Cost Explorer (`01/12–30/12/2026`) & Billing Console ([week4_tco_breakeven_model.csv](docs/Bao_cao_tuan_4_CSV_24110345_24110348/week4_tco_breakeven_model.csv)) | Tổng chốt MTD **`$0,3436 / $50,00`** (`0,69%` ngân sách, Billing `$0.34`); điểm hòa vốn Cassandra `3×m6i.large` (1-Yr SP) tại **`~45 ops/s`** (On-Demand) và **`~225 ops/s`** (Provisioned) |
+| **Kiểm toán Dọn dẹp Zero-Leak** | `CLEAN-01` → `CLEAN-08` ([week4_cleanup_verification.csv](docs/Bao_cao_tuan_4_CSV_24110345_24110348/week4_cleanup_verification.csv)) | **`8/8 PASS`** (`0` EC2, `0` EBS mồ côi, `0` Elastic IP, `0` NAT Gateway, `0` DynamoDB, `0` Alarm/Dashboard; chỉ giữ `week1` `$0,00/giờ`) |
 
 ![Độ trễ nghiệm thu 4 mẫu truy vấn AP1-AP4](results/charts/01_week4_ap1_ap4_acceptance_latency.png)
 
