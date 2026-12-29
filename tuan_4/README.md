@@ -1,0 +1,66 @@
+# Tuần 4: Kiểm thử Tổng thể (AP1–AP4 & LogHub Apache), Tối ưu Chi phí FinOps, Dọn dẹp Tài nguyên Zero-Leak & Hoàn thiện Báo cáo/Demo
+
+**Huỳnh Hồng Thủy (`24110345`)**, **Phạm Uyên Thư (`24110348`)** — Học phần Điện toán đám mây (Cloud Computing Đợt 2, HK1 2026–2027). GVHD: **ThS. Huỳnh Xuân Phụng**.
+
+[Báo cáo Tuần 4](docs/FINAL_REPORT.md) · [Kịch bản Demo ≤ 10 phút](docs/DEMO_SCRIPT.md) · [Báo cáo Tổng hợp Toàn Đồ án](../BAO_CAO.md) · [Tổng quan dự án](../README.md) · [Danh mục minh chứng](../docs/EVIDENCE_INDEX.md)
+
+## Mục tiêu và phần đã thực hiện trong Tuần 4
+
+Tuần 4 hoàn thiện **Phase 1** của đồ án trên **AWS Academy Learner Lab** (`Account 263713650682`, `us-east-1`) gồm 4 hạng mục trọng tâm:
+1. **Triển khai stack tối ưu chi phí [week4-cost-optimized.yaml](infrastructure/week4-cost-optimized.yaml):** Giảm EBS `gp3` từ `98 GiB → 68 GiB` (`-30,6%`, giữ nguyên `3.000 IOPS` và mã hóa KMS), chuyển EC2 về Basic Monitoring `$0`, giảm tần suất `CWAgent` từ `10s → 60s` (`-83%` API metric) và bật **DynamoDB TTL (`ttl_epoch`)** kết hợp CQL `default_time_to_live = 2592000`.
+2. **Kiểm thử nghiệm thu tổng thể đầu-cuối ([week4_overall_test.py](scripts/week4_overall_test.py)):** Kiểm chứng `100%` độ tương đương chức năng và toàn vẹn `SHA-256` trên cả **4 mẫu truy vấn `AP1–AP4`** với `1.000` sự kiện định dạng **LogHub Apache**, kèm hồi quy chịu lỗi CAP (`Healthy → Dừng Node 3 → nodetool repair -pr → Healed`).
+3. **Đánh giá chi phí thực tế & Điểm hòa vốn TCO ([collect_week4_finops.py](scripts/collect_week4_finops.py)):** Truy vấn trực tiếp **AWS Cost Explorer API** (chốt MTD `$0,3436 / $50,00`), mô hình hóa điểm hòa vốn giữa Cassandra `3 × m6i.large` và DynamoDB (`~45 ops/s` vs On-Demand; `~225 ops/s` vs Provisioned).
+4. **Dọn dẹp tài nguyên Zero-Leak & Chuẩn bị Demo:** Teardown sạch `cassandra-dynamodb-week4` (`DELETE_COMPLETE`), kiểm toán **`8/8 PASS`** (`0` EC2, `0` EBS mồ côi, `0` Elastic IP, `0` NAT Gateway, `0` DynamoDB, `0` Alarm/Dashboard treo phí) và hoàn thiện kịch bản video demo `08:45` ([DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)).
+
+## Phân công và thời gian thực hiện
+
+| Sinh viên | Phần chuyên môn chính | Phần phối hợp chung | Giờ Tuần 4 |
+| --- | --- | --- | ---: |
+| **Huỳnh Hồng Thủy (`24110345`)** | Template tối ưu chi phí [week4-cost-optimized.yaml](infrastructure/week4-cost-optimized.yaml), runbook [orchestrate_week4.ps1](scripts/orchestrate_week4.ps1), kiểm toán Cost Explorer & Zero-Leak [collect_week4_finops.py](scripts/collect_week4_finops.py) | Kịch bản demo [DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md), chụp minh chứng AWS Console và cập nhật tổng kết toàn đồ án | **9,5** |
+| **Phạm Uyên Thư (`24110348`)** | Bộ kiểm thử AP1–AP4 & LogHub Apache [week4_overall_test.py](scripts/week4_overall_test.py), mô hình Break-Even TCO, trình sinh CSV/biểu đồ [generate_week4_artifacts.py](scripts/generate_week4_artifacts.py), unit tests [test_week4_acceptance_finops.py](tests/test_week4_acceptance_finops.py) và báo cáo [FINAL_REPORT.md](docs/FINAL_REPORT.md) | Rà soát phân tích kỹ thuật, kiểm toán `repository_audit.py --check` và CI GitHub Actions | **9,0** |
+
+Tổng **18,5 giờ** trong Tuần 4 đã được hai thành viên thống nhất xác nhận (**lũy kế 4 tuần: 74,0 giờ**). Xem [Nhật ký Tuần 4](docs/WORKLOG.md) · [CSV giờ công](worklog.csv) · [Phân công Tuần 4](docs/PHAN_CONG.md).
+
+## Kết quả nổi bật Tuần 4 (`29/12/2026`)
+
+| Hạng mục kiểm chứng | Kết quả thực tế trên AWS (`us-east-1`) | Phân tích kỹ thuật ngắn gọn |
+| --- | --- | --- |
+| **Nghiệm thu AP1–AP4 (1.000 sự kiện LogHub Apache)** | **100% PASS** cả 8 tổ hợp (`0` lỗi, `100%` khớp `SHA-256`, `0` lệnh `Scan` trên DynamoDB) | Cassandra nhanh hơn ở ghi (`197,27` vs `170,73 ops/s`) và đọc dải 50 dòng `AP3` (`12,36` vs `15,84 ms`); DynamoDB thắng ở `AP4` `GetItem` (`6,21` vs `8,50 ms`) và `p99` ghi (`9,46` vs `15,21 ms`) |
+| **Phát hiện FinOps `2 WCU/ghi` trên DynamoDB** | `1.000` `PutItem` tiêu thụ **`2.000,0 WCU`** (`970,0 RCU` cho AP2–AP4) | Payload `1.024 B` cộng metadata (`pk/sk/checksum/ttl_epoch`) nâng tổng Item lên `~1,35 KB > 1 KB` → làm tròn lên `2 WCU`, tăng gấp đôi phí ghi nếu không nén hoặc rút gọn tên trường |
+| **Hồi quy chịu lỗi CAP (`3/3 → 2/3 → 3/3`)** | `ONE` & `QUORUM`: **`100% → 100% → 100%`**; `ALL`: **`100% → 0% → 100%`** | `nodetool repair -pr eventlog` hoàn tất `< 1s`, đưa `CL=ALL` về `100%` |
+| **Chi phí thực tế & Break-Even TCO** | AWS Cost Explorer MTD: **`$0,3436 / $50,00`** (`0,69%` ngân sách); Break-Even **`~45 ops/s`** (On-Demand) & **`~225 ops/s`** (Provisioned) | Dưới `225 ops/s` ưu tiên DynamoDB; trên `225 ops/s` liên tục, Cassandra `3×m6i.large` (1-Yr SP) rẻ hơn `5,7× – 27,8×` |
+| **Dọn dẹp Zero-Leak (`8/8 PASS`)** | `cassandra-dynamodb-week4` đạt **`DELETE_COMPLETE`**; `0` EC2, `0` EBS mồ côi, `0` EIP, `0` NAT, `0` DynamoDB, `0` Alarm/Dashboard | Chỉ giữ `cassandra-dynamodb-week1` (`$0,00/giờ`) lưu trữ S3 Evidence phục vụ chấm điểm |
+
+![Độ trễ nghiệm thu 4 mẫu truy vấn AP1-AP4](results/charts/01_week4_ap1_ap4_acceptance_latency.png)
+
+![Đường cong TCO và điểm hòa vốn Cassandra vs DynamoDB](results/charts/02_week4_tco_breakeven_analysis.png)
+
+![Phân rã chi phí thực tế AWS Cost Explorer và tiết kiệm tối ưu Tuần 4](results/charts/03_week4_actual_cost_and_finops_savings.png)
+
+![Hồi quy CAP và kiểm toán dọn dẹp tài nguyên Zero-Leak 8/8 PASS](results/charts/04_week4_cap_acceptance_and_cleanup_audit.png)
+
+## Sáu bảng CSV và bốn biểu đồ Tuần 4
+
+| Tệp CSV nguồn | Quy mô | Nội dung đối chiếu |
+| --- | --- | --- |
+| [week4_access_patterns_acceptance.csv](docs/Bao_cao_tuan_4_CSV_24110345_24110348/week4_access_patterns_acceptance.csv) | 8 dòng | Nghiệm thu AP1–AP4 với 1.000 sự kiện LogHub Apache trên Cassandra `CL=QUORUM` và DynamoDB `StrongRead` |
+| [week4_cap_regression_summary.csv](docs/Bao_cao_tuan_4_CSV_24110345_24110348/week4_cap_regression_summary.csv) | 18 dòng | Hồi quy CAP qua 3 chặng `Healthy → Degraded → Healed` ở `ONE`, `QUORUM`, `ALL` |
+| [week4_aws_actual_cost_by_service.csv](docs/Bao_cao_tuan_4_CSV_24110345_24110348/week4_aws_actual_cost_by_service.csv) | 14 dòng | Chi phí thực tế chốt từ AWS Cost Explorer API (`2026-12-01..2026-12-30`, tổng `$0,343603`) |
+| [week4_tco_breakeven_model.csv](docs/Bao_cao_tuan_4_CSV_24110345_24110348/week4_tco_breakeven_model.csv) | 9 dòng | Mô hình TCO hàng tháng từ `10` đến `5.000 ops/s` giữa Cassandra (`t3.large`/`m6i.large`) và DynamoDB (`On-Demand`/`Provisioned`) |
+| [week4_cleanup_verification.csv](docs/Bao_cao_tuan_4_CSV_24110345_24110348/week4_cleanup_verification.csv) | 8 dòng | Kiểm toán Zero-Leak sau teardown (`CLEAN-01` → `CLEAN-08`, `8/8 PASS`) |
+| [week4_project_longitudinal_summary.csv](docs/Bao_cao_tuan_4_CSV_24110345_24110348/week4_project_longitudinal_summary.csv) | 4 dòng | Tổng hợp lũy tiến kết quả, hạ tầng, chi phí và giờ công qua cả 4 tuần (`74,0h`) |
+
+## Chạy kiểm thử, tối ưu và dọn dẹp tài nguyên
+
+```powershell
+# 1. Kiểm toán ngoại tuyến toàn bộ CSV SHA-256 catalog, unit tests 4 tuần và cfn-lint 4 templates
+python tuan_1/scripts/repository_audit.py --check
+python -m unittest discover -s tuan_4/tests -v
+cfn-lint --template tuan_4/infrastructure/week4-cost-optimized.yaml --regions us-east-1
+
+# 2. Tái tạo bảng CSV tổng hợp và 4 biểu đồ PNG Tuần 4
+python tuan_4/scripts/generate_week4_artifacts.py
+
+# 3. Chạy kiểm toán Cost Explorer & Zero-Leak Cleanup sau teardown
+python tuan_4/scripts/collect_week4_finops.py --region us-east-1
+```

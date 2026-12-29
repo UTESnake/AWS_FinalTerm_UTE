@@ -1,4 +1,4 @@
-# Báo cáo tổng hợp đồ án — Điện toán đám mây (Tuần 1 – Tuần 3)
+# Báo cáo tổng hợp đồ án — Điện toán đám mây (Tuần 1 – Tuần 4)
 
 **Học phần:** Điện toán đám mây (Cloud Computing — Đợt 2, HK1 năm học 2026–2027)  
 **Giảng viên hướng dẫn:** ThS. Huỳnh Xuân Phụng  
@@ -9,7 +9,7 @@
 - **Phạm Uyên Thư** — MSSV: `24110348`
 
 **Đề tài:** Cụm Apache Cassandra 3 node trên Amazon EC2 đối sánh với Amazon DynamoDB (*3-node Cassandra/ScyllaDB cluster on EC2 versus DynamoDB — Group: Databases*).  
-**Các mốc thực nghiệm AWS trực tiếp:** Tuần 1 (`07/12/2026`) · Tuần 2 (`13/12/2026`) · Tuần 3 (`20/12/2026`) tại Account `263713650682`, Region `us-east-1`.  
+**Các mốc thực nghiệm AWS trực tiếp:** Tuần 1 (`07/12/2026`) · Tuần 2 (`13/12/2026`) · Tuần 3 (`20/12/2026`) · Tuần 4 (`29/12/2026`) tại Account `263713650682`, Region `us-east-1`.  
 **Kho lưu trữ chính:** [https://github.com/UTESnake/AWS_FinalTerm_UTE](https://github.com/UTESnake/AWS_FinalTerm_UTE).
 
 ---
@@ -27,6 +27,7 @@
 | **Tuần 1 (Nền tảng & Lược đồ)** | Dựng nền tảng VPC 3 AZ, Security Groups (`0` rule `0.0.0.0/0`), S3 Evidence Bucket (`SHA-256`), CloudWatch Logs bằng CloudFormation (`19` tài nguyên); khóa lược đồ CQL & DynamoDB | **`UPDATE_COMPLETE` (19/19 tài nguyên, 16/16 E2E PASS, `$0.00`, `18,5` giờ công)** · [Trang Tuần 1](tuan_1/README.md) · [Báo cáo Tuần 1](tuan_1/docs/FINAL_REPORT.md) · [6 CSV Tuần 1](tuan_1/docs/Bao_cao_tuan_1_CSV_24110345_24110348/) |
 | **Tuần 2 (Cụm thật, Đo đạc & Phân tích CAP)** | Dựng `3 × t3.large` + `1 × t3.medium` + DynamoDB (`cassandra-dynamodb-week2`); đo latency/consistency `ONE`/`QUORUM`/`ALL` vs DynamoDB; chạy `cassandra-stress` `5.000` ops; dừng 1 node EC2; giải trình cơ chế `CL=ALL` & hướng dẫn chọn CL theo workload | **`cassandra-stress` `1.891` W / `2.363` R `op/s`; tắt 1 node: `QUORUM 100%`, `ALL 0%`; `DELETE_COMPLETE` & `End Lab` (`Used $0.2 of $50`, `18,0` giờ công)** · [Trang Tuần 2](tuan_2/README.md) · [Báo cáo Tuần 2](tuan_2/docs/FINAL_REPORT.md) · [Phân tích CL & Workload](tuan_2/docs/CONSISTENCY_AND_WORKLOAD_ANALYSIS.md) |
 | **Tuần 3 (Tích hợp, Bảo mật, CloudWatch & Tự động hóa SSM)** | Cứng hóa `IMDSv2`, `EBS KMS`, `DynamoDB SSE+PITR` (`15/15 PASS`); cài `amazon-cloudwatch-agent` (`10s`), Dashboard 5 khung, 4 Alarms, Log MetricFilter; tự động hóa SSM tiêm lỗi → kích hoạt `ALARM` → tự phục hồi `nodetool repair -pr` (`CL=ALL` `100% → 0% → 100%`) + đối soát `SHA-256`; teardown sạch | **`cassandra-stress` `10.000` ops đạt `2.464` W / `2.567` R `op/s` (`0` lỗi); `15/15` chốt bảo mật PASS; 2 CloudWatch Alarms kích hoạt thực tế; `DELETE_COMPLETE` (`19,0` giờ công)** · [Trang Tuần 3](tuan_3/README.md) · [Báo cáo Tuần 3](tuan_3/docs/FINAL_REPORT.md) · [6 CSV Tuần 3](tuan_3/docs/Bao_cao_tuan_3_CSV_24110345_24110348/) |
+| **Tuần 4 (Kiểm thử Tổng thể, Tối ưu FinOps, Dọn dẹp Zero-Leak & Demo)** | Tối ưu IaC (`68 GiB` EBS gp3, Basic Monitoring `$0`, CWAgent `60s`, DynamoDB TTL `ttl_epoch`); nghiệm thu `100%` 4 mẫu truy vấn `AP1–AP4` với `1.000` sự kiện LogHub Apache + hồi quy CAP; mô hình Break-Even TCO; kiểm toán dọn dẹp `8/8` Zero-Leak & kịch bản Demo `08:45` | **`AP1–AP4` `100%` PASS (`2.000 WCU` phát hiện làm tròn `>1 KB`); AWS Cost Explorer MTD `$0,3436 / $50`; Break-Even `~45` & `~225 ops/s`; `8/8` Zero-Leak `PASS` (`18,5` giờ công; tổng `74,0h`)** · [Trang Tuần 4](tuan_4/README.md) · [Báo cáo Tuần 4](tuan_4/docs/FINAL_REPORT.md) · [Kịch bản Demo](tuan_4/docs/DEMO_SCRIPT.md) |
 
 ---
 
