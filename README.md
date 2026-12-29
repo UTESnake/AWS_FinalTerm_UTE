@@ -297,7 +297,11 @@ Khi dừng EC2 instance Node 3 (`i-0b2377c1e7be24970`, `10.20.30.32` tại `us-e
 
 ![Hồi quy chịu lỗi CAP và kiểm toán dọn dẹp tài nguyên Zero-Leak 8/8 PASS](tuan_4/results/charts/04_week4_cap_acceptance_and_cleanup_audit.png)
 
-- [Trang hồ sơ Tuần 4](tuan_4/README.md) · [Báo cáo Tuần 4](tuan_4/docs/FINAL_REPORT.md) · [Kịch bản Demo ≤ 10 phút](tuan_4/docs/DEMO_SCRIPT.md) · [Sáu tệp CSV Tuần 4](tuan_4/docs/Bao_cao_tuan_4_CSV_24110345_24110348/).
+![Kho minh chứng S3 week4/ và CloudFormation DELETE_COMPLETE ngày 29/12/2026](tuan_4/results/screenshots/02_cfn_week4_delete_complete.jpg)
+
+![AWS Billing Console ngày 29/12/2026 chốt chi phí Month-to-date $0.34](tuan_4/results/screenshots/04_aws_billing_mtd_0_34.jpg)
+
+- [Trang hồ sơ Tuần 4](tuan_4/README.md) · [Báo cáo Tuần 4](tuan_4/docs/FINAL_REPORT.md) · [Kịch bản Demo ≤ 10 phút](tuan_4/docs/DEMO_SCRIPT.md) · [Sáu tệp CSV Tuần 4](tuan_4/docs/Bao_cao_tuan_4_CSV_24110345_24110348/) · [Bốn ảnh Console Tuần 4](tuan_4/results/screenshots/).
 - Worklog Tuần 4 ghi nhận **9,5 giờ** cho sinh viên Huỳnh Hồng Thủy (`24110345`) và **9,0 giờ** cho sinh viên Phạm Uyên Thư (`24110348`), tổng cộng **18,5 giờ**.
 
 ### Truy vết hình, bảng và dữ liệu gốc

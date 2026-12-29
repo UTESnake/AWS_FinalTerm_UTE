@@ -42,6 +42,10 @@ Cụm tối ưu chi phí `cassandra-dynamodb-week4` gồm 3 node Cassandra `4.1.
 
 *Hình 1. Độ trễ `Mean` và `p95` trên cả 4 mẫu truy vấn nghiệp vụ AP1–AP4. Nguồn: [week4_access_patterns_acceptance.csv](Bao_cao_tuan_4_CSV_24110345_24110348/week4_access_patterns_acceptance.csv).*
 
+![Kho minh chứng S3 week4/ chứa 8 đối tượng đồng bộ ngày 29/12/2026](../results/screenshots/01_s3_week4_objects.jpg)
+
+*Hình 1b. Ảnh chụp AWS S3 Console (`Account ID: 2637-1365-0682`, `us-east-1`, `December 29, 2026, 19:36:08 UTC+07:00`) xác nhận các tệp kết quả nghiệm thu AP1–AP4 và CAP được đẩy trực tiếp từ máy Driver EC2 lên `week4/`.*
+
 ### Phân tích cơ chế bên dưới số đo AP1–AP4 (*Why & So What*)
 
 1. **Vì sao `1.000` lệnh `PutItem` payload `1 KB` lại tiêu tốn đúng `2.000,0 WCU` (tức `2 WCU/bản ghi`) trên DynamoDB?**
@@ -80,6 +84,12 @@ Ngay sau khi đồng bộ bằng chứng lên `s3://cassandra-dynamodb-lab-26371
 
 *Hình 2. Khả năng sẵn sàng qua 3 chặng CAP (trái) và kết quả kiểm toán `8/8 PASS` không tồn dư tài nguyên tính phí sau teardown (phải). Nguồn: [week4_cap_regression_summary.csv](Bao_cao_tuan_4_CSV_24110345_24110348/week4_cap_regression_summary.csv) và [week4_cleanup_verification.csv](Bao_cao_tuan_4_CSV_24110345_24110348/week4_cleanup_verification.csv).*
 
+![CloudFormation Console xác nhận cả 3 stack tính phí week2/week3/week4 đều DELETE_COMPLETE](../results/screenshots/02_cfn_week4_delete_complete.jpg)
+
+![EC2 Console xác nhận toàn bộ 4 máy ảo Tuần 4 đã Terminated](../results/screenshots/03_ec2_week4_terminated.jpg)
+
+*Hình 2b–2c. Ảnh chụp AWS CloudFormation Console (`cassandra-dynamodb-week4`, `week3`, `week2` đều đạt `DELETE_COMPLETE`) và EC2 Console (4 máy ảo `i-0ad905ae00e4015ba`, `i-0df58747426a1fdbc`, `i-0dff8ce945e28e1c2`, `i-06eb71708f8119b3e` đều `Terminated`).*
+
 ---
 
 ## 4. Đánh giá Chi phí Thực tế (AWS Cost Explorer) & Mô hình Điểm hòa vốn TCO
@@ -100,6 +110,10 @@ Ngay sau khi đồng bộ bằng chứng lên `s3://cassandra-dynamodb-lab-26371
 ![Phân rã chi phí thực tế AWS Cost Explorer và mức tiết kiệm tối ưu Tuần 4](../results/charts/03_week4_actual_cost_and_finops_savings.png)
 
 *Hình 3. Cơ cấu chi phí thực tế từ AWS Cost Explorer (trái) và hiệu quả cắt giảm `73,0%` chi phí phụ trợ hàng tháng nhờ tối ưu EBS `98→68 GiB`, tắt Detailed Monitoring, giảm tần suất CWAgent `10s→60s` và bật DynamoDB TTL (phải). Nguồn: [week4_aws_actual_cost_by_service.csv](Bao_cao_tuan_4_CSV_24110345_24110348/week4_aws_actual_cost_by_service.csv).*
+
+![AWS Billing and Cost Management Console ngày 29/12/2026: Month-to-date cost $0.34](../results/screenshots/04_aws_billing_mtd_0_34.jpg)
+
+*Hình 3b. Ảnh chụp AWS Billing and Cost Management Console (`Account ID: 2637-1365-0682`, `Dec 2026`) chốt `Month-to-date cost = $0.34` (`Total forecasted cost = $0.35`), khớp hoàn toàn với số liệu truy vấn từ AWS Cost Explorer API (`$0,343603`).*
 
 ### 4.2. Mô hình TCO & Điểm hòa vốn (*Break-Even Point*) cho Hệ thống Production
 

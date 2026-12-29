@@ -33,11 +33,19 @@ Tổng **18,5 giờ** trong Tuần 4 đã được hai thành viên thống nh�
 
 ![Độ trễ nghiệm thu 4 mẫu truy vấn AP1-AP4](results/charts/01_week4_ap1_ap4_acceptance_latency.png)
 
+![Kho minh chứng S3 week4/ ngày 29/12/2026](results/screenshots/01_s3_week4_objects.jpg)
+
 ![Đường cong TCO và điểm hòa vốn Cassandra vs DynamoDB](results/charts/02_week4_tco_breakeven_analysis.png)
 
 ![Phân rã chi phí thực tế AWS Cost Explorer và tiết kiệm tối ưu Tuần 4](results/charts/03_week4_actual_cost_and_finops_savings.png)
 
+![AWS Billing Console ngày 29/12/2026 chốt Month-to-date cost $0.34](results/screenshots/04_aws_billing_mtd_0_34.jpg)
+
 ![Hồi quy CAP và kiểm toán dọn dẹp tài nguyên Zero-Leak 8/8 PASS](results/charts/04_week4_cap_acceptance_and_cleanup_audit.png)
+
+![CloudFormation DELETE_COMPLETE và 4 máy ảo EC2 Tuần 4 Terminated](results/screenshots/02_cfn_week4_delete_complete.jpg)
+
+![Toàn bộ 4 máy EC2 Tuần 4 đã Terminated](results/screenshots/03_ec2_week4_terminated.jpg)
 
 ## Sáu bảng CSV và bốn biểu đồ Tuần 4
 
