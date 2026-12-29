@@ -1,0 +1,7 @@
+stage,operation,consistency_level,total_ops,success_ops,error_ops,availability_pct,mean_ms,p50_ms,p95_ms,p99_ms,max_ms
+degraded_2_nodes,WRITE,ONE,100,100,0,100.0,3.17,2.877,5.698,8.998,13.262
+degraded_2_nodes,READ,ONE,100,100,0,100.0,4.612,4.413,6.414,13.244,14.068
+degraded_2_nodes,WRITE,QUORUM,100,100,0,100.0,5.131,4.982,6.705,11.613,14.927
+degraded_2_nodes,READ,QUORUM,100,100,0,100.0,5.964,5.692,8.712,11.901,12.456
+degraded_2_nodes,WRITE,ALL,100,0,100,0.0,4.774,4.162,10.459,14.114,15.574
+degraded_2_nodes,READ,ALL,100,0,100,0.0,4.002,3.674,5.114,9.999,14.791

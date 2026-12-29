@@ -1,0 +1,7 @@
+stage,operation,consistency_level,total_ops,success_ops,error_ops,availability_pct,mean_ms,p50_ms,p95_ms,p99_ms,max_ms
+healthy_3_nodes,WRITE,ONE,100,100,0,100.0,4.621,2.221,5.058,10.815,194.504
+healthy_3_nodes,READ,ONE,100,100,0,100.0,3.37,2.861,5.999,7.799,8.04
+healthy_3_nodes,WRITE,QUORUM,100,100,0,100.0,4.506,3.504,8.572,12.748,14.35
+healthy_3_nodes,READ,QUORUM,100,100,0,100.0,6.33,5.906,9.912,22.758,24.714
+healthy_3_nodes,WRITE,ALL,100,100,0,100.0,4.379,4.037,5.727,13.426,16.455
+healthy_3_nodes,READ,ALL,100,100,0,100.0,5.375,4.928,7.851,8.978,18.536

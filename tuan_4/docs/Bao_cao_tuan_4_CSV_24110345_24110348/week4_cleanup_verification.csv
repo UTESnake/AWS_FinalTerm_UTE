@@ -1,0 +1,9 @@
+check_id,resource_category,observed_count,expected_count,status,notes
+CLEAN-01,Active/Stopped EC2 Instances,0,0,PASS,0 billable EC2 compute
+CLEAN-02,Unattached EBS Volumes,0,0,PASS,0 orphaned gp3 volumes
+CLEAN-03,Unassociated Elastic IPs,0,0,PASS,0 idle IPv4 charges ($0.005/hr)
+CLEAN-04,Active NAT Gateways,0,0,PASS,0 NAT Gateway hourly charges ($0.045/hr)
+CLEAN-05,Project DynamoDB Tables,0,0,PASS,0 DynamoDB tables / PITR charges
+CLEAN-06,Project CloudWatch Alarms,0,0,PASS,0 recurring Alarm charges ($0.10/mo)
+CLEAN-07,Project CloudWatch Dashboards,0,0,PASS,0 recurring Dashboard charges ($3.00/mo)
+CLEAN-08,Billable Compute Stacks (w2/w3/w4),0,0,PASS,Remaining foundation stack: ['cassandra-dynamodb-week1'] ($0.00/hr idle)

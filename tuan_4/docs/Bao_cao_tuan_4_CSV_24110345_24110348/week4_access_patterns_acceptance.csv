@@ -1,0 +1,9 @@
+pattern,engine,ops,passed,pass_rate_pct,throughput_ops_s,mean_ms,p50_ms,p95_ms,p99_ms,max_ms,consumed_capacity_units,notes
+AP1_Write_LogHub_Apache,Cassandra (CL=QUORUM),1000,1000,100.0,197.27,5.067,4.513,9.118,15.208,33.842,0.0,1KB LogHub Apache schema; 30-day default_time_to_live
+AP1_Write_LogHub_Apache,DynamoDB (PAY_PER_REQUEST),1000,1000,100.0,170.73,5.854,5.6,7.177,9.464,60.645,2000.0,1KB PutItem + ttl_epoch auto-expiration
+AP2_Latest_25_Events,Cassandra (CL=QUORUM),30,30,100.0,84.4,11.848,9.093,23.32,27.608,29.121,0.0,CLUSTERING ORDER BY DESC LIMIT 25 + SHA-256
+AP2_Latest_25_Events,DynamoDB (StrongRead),30,30,100.0,105.36,9.492,7.638,16.528,29.862,35.083,970.0,Query ScanIndexForward=False Limit=25 (0 Scan)
+AP3_Time_Range_50_Events,Cassandra (CL=QUORUM),30,30,100.0,80.88,12.364,11.433,23.743,32.706,34.328,0.0,Range slice on event_time within daily partition
+AP3_Time_Range_50_Events,DynamoDB (StrongRead),30,30,100.0,63.13,15.84,12.565,27.793,37.118,40.312,970.0,Query Key(sk).between() within daily pk
+AP4_Point_Lookup_SHA256,Cassandra (CL=QUORUM),100,100,100.0,117.7,8.497,7.002,16.63,20.801,33.079,0.0,Exact primary key point lookup + SHA-256
+AP4_Point_Lookup_SHA256,DynamoDB (StrongRead),100,100,100.0,161.16,6.205,4.567,14.259,27.04,27.635,970.0,GetItem StrongRead + SHA-256 + ttl_epoch check

@@ -1,0 +1,10 @@
+workload_ops_s,monthly_ops_millions,cassandra_w3_baseline_usd,cassandra_w4_optimized_usd,cassandra_m6i_od_usd,cassandra_m6i_1yr_sp_usd,dynamodb_ondemand_usd,dynamodb_provisioned_usd,cheapest_option
+10,26.28,244.09,233.29,234.92,157.17,41.14,12.46,DynamoDB_Provisioned
+25,65.7,245.1,234.3,235.93,158.18,95.34,23.64,DynamoDB_Provisioned
+50,131.4,246.79,235.99,237.62,159.87,185.68,42.28,DynamoDB_Provisioned
+100,262.8,250.17,239.37,241.0,163.25,366.35,79.56,DynamoDB_Provisioned
+250,657.0,260.3,249.5,251.13,173.38,908.38,191.41,Cassandra_m6i_1YrSP
+500,1314.0,277.19,266.39,268.02,190.27,1811.75,377.82,Cassandra_m6i_1YrSP
+1000,2628.0,310.97,300.17,301.79,224.05,3618.5,750.64,Cassandra_m6i_1YrSP
+2500,6570.0,412.29,401.49,403.12,325.37,9038.75,1869.11,Cassandra_m6i_1YrSP
+5000,13140.0,581.17,570.37,572.0,494.25,18072.5,3733.21,Cassandra_m6i_1YrSP

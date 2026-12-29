@@ -1,0 +1,7 @@
+stage,operation,consistency_level,total_ops,success_ops,error_ops,availability_pct,mean_ms,p50_ms,p95_ms,p99_ms,max_ms
+healed_3_nodes,WRITE,ONE,100,100,0,100.0,3.278,2.772,6.808,10.711,18.884
+healed_3_nodes,READ,ONE,100,100,0,100.0,3.401,3.113,5.598,9.01,10.336
+healed_3_nodes,WRITE,QUORUM,100,100,0,100.0,4.266,3.875,6.539,14.546,16.861
+healed_3_nodes,READ,QUORUM,100,100,0,100.0,4.681,4.158,6.235,15.898,17.891
+healed_3_nodes,WRITE,ALL,100,100,0,100.0,4.788,4.114,8.333,13.81,14.954
+healed_3_nodes,READ,ALL,100,100,0,100.0,5.521,5.077,8.493,15.731,16.019

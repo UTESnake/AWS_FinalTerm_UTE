@@ -1,0 +1,5 @@
+week,date_utc7,stack_name,ec2_vcpu,ebs_gib,key_validation,throughput_highlight,security_cleanup_status,hours_logged
+Week 1,2026-12-07,cassandra-dynamodb-week1,0/8,0/100,"19/19 CFN resources, 14/14 CLI, 16/16 Boto3 S3/CW PASS",N/A (Foundation only),"0 0.0.0.0/0 rules, S3 AES256+BPA 4/4, $0.00/hr idle",18.5
+Week 2,2026-12-13,cassandra-dynamodb-week2,8/8,98/100,"3-node RF=3 + DynamoDB benchmark, 1-node kill CAP test","cassandra-stress 1,891 W / 2,363 R op/s (CL=QUORUM)","DELETE_COMPLETE, Used $0.20 / $50 Learner Lab",18.0
+Week 3,2026-12-20,cassandra-dynamodb-week3,8/8,98/100,"15/15 Security Audit, CW Agent 10s, 2 Alarms ALARM, Self-Heal repair","cassandra-stress 2,464 W / 2,567 R op/s (0 errors)","DELETE_COMPLETE, MTD $0.16 at session end",19.0
+Week 4,2026-12-29,cassandra-dynamodb-week4,8/8,68/100 (-30.6%),"AP1-AP4 parity + 1,000 LogHub Apache events + CAP + 8/8 Cleanup Audit",AP1 LogHub 197.27 (Cass) vs 170.73 (DDB) ops/s,"DELETE_COMPLETE, 8/8 Zero-Leak PASS, DynamoDB TTL enabled",18.5
