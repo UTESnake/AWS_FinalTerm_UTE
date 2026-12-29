@@ -47,6 +47,17 @@ Tổng **18,5 giờ** trong Tuần 4 đã được hai thành viên thống nh�
 
 ![Toàn bộ 4 máy EC2 Tuần 4 đã Terminated](results/screenshots/03_ec2_week4_terminated.jpg)
 
+## Phân tích cơ chế kỹ thuật và ý nghĩa vận hành rút ra từ số đo Tuần 4
+
+1. **Vì sao `1.000` lệnh `PutItem` payload `1 KB` lại tiêu tốn đúng `2.000,0 WCU` (`2 WCU/bản ghi`) trên Amazon DynamoDB?**
+   - DynamoDB tính đơn vị ghi (`WCU/WRU`) theo **tổng kích thước toàn bộ Item** (bao gồm tên thuộc tính UTF-8 + giá trị của `pk`, `sk`, `checksum` 64 byte, `event_time`, `source_host`, `ttl_epoch`,...) rồi **làm tròn lên theo bội số `1 KB`**. Dù phần `payload` đúng `1.024 byte`, tổng kích thước bản ghi thực tế đạt `~1,35 KB > 1,00 KB`, khiến mỗi lượt ghi bị tính thành `2 WCU`, làm tăng gấp đôi chi phí ghi so với ước tính thô theo payload.
+   - *Ý nghĩa vận hành (So What):* Khi đưa hệ thống event-log lên DynamoDB Production, cần rút gọn tên thuộc tính (ví dụ `p`, `cs`, `ts`) hoặc nén `payload` (`gzip`/`zstd`) để giữ tổng kích thước Item dưới ngưỡng `1.024 byte` — tối ưu này cắt giảm ngay **50% hóa đơn ghi DynamoDB**.
+2. **Vì sao Cassandra (`CL=QUORUM`) nhanh hơn ở `AP1` (ghi) và `AP3` (dải 50 sự kiện), còn DynamoDB (`StrongRead`) thắng ở `AP4` (tra cứu điểm) và độ trễ đuôi `p99` ghi?**
+   - Trên Cassandra, đường ghi chỉ ghi nối tiếp (*append-only*) vào `CommitLog` + chèn vào `Memtable` trên RAM nên đạt `197,27 ops/s` (`mean 5,067 ms`), nhưng `p99` (`15,208 ms`) rộng hơn DynamoDB (`9,464 ms`) do nhiễu GC JVM và độ trễ đồng bộ liên AZ. Ở `AP3` (đọc dải 50 bản ghi liên tiếp trong cùng phân vùng ngày), Cassandra đọc tuần tự trên cùng khối Memtable/SSTable theo thứ tự clustering `event_time DESC` nên nhanh hơn **28,1%** (`12,364 ms` so với `15,840 ms` của DynamoDB `Query` phải đọc nhiều trang 4 KB và giải mã JSON HTTP). Ngược lại, ở `AP4` (`GetItem` 1 bản ghi), tầng định tuyến phân tán quản lý của DynamoDB (`6,205 ms`) nhanh hơn Cassandra `CL=QUORUM` (`8,497 ms`, phải đọc digest từ 2 replica và kiểm tra read-repair).
+3. **Vì sao tối ưu EBS `98 → 68 GiB`, tắt Detailed Monitoring, giãn CWAgent `10s → 60s` và bật DynamoDB TTL giảm `73,0%` chi phí phụ trợ mà không ảnh hưởng hiệu năng, và đâu là điểm hòa vốn TCO?**
+   - Mọi ổ `EBS gp3` đều cấp sẵn baseline `3.000 IOPS` & `125 MB/s` độc lập với dung lượng (`20 GiB` hay `30 GiB`), nên giảm dung lượng đĩa tiết kiệm ngay `30,6%` phí lưu trữ mà không suy giảm I/O ghi `CommitLog`/SSTable. DynamoDB TTL (`ttl_epoch`) tự động xóa log quá hạn 30 ngày ở hậu trường với **`0 WCU`**, còn `TWCS` + `default_time_to_live = 2592000` trên Cassandra cho phép drop nguyên file SSTable mà không sinh *Tombstone* nặng đĩa.
+   - *Quy tắc chọn kiến trúc theo điểm hòa vốn TCO:* Dưới **`~45 ops/s`** (hoặc tải đột biến *spiky*), ưu tiên **DynamoDB On-Demand**; từ **`45 – 225 ops/s`** tải đều, ưu tiên **DynamoDB Provisioned (Auto Scaling 70%)**; từ **`> 225 ops/s`** liên tục 24/7 (điển hình `2.500 ops/s`), cụm **Cassandra `3 × m6i.large` (1-Yr Savings Plan, `$325,37/tháng`)** rẻ hơn **`5,7×` đến `27,8×`** so với DynamoDB (`$1.869 – $9.038/tháng`).
+
 ## Sáu bảng CSV và bốn biểu đồ Tuần 4
 
 | Tệp CSV nguồn | Quy mô | Nội dung đối chiếu |
@@ -72,3 +83,22 @@ python tuan_4/scripts/generate_week4_artifacts.py
 # 3. Chạy kiểm toán Cost Explorer & Zero-Leak Cleanup sau teardown
 python tuan_4/scripts/collect_week4_finops.py --region us-east-1
 ```
+
+## Definition of Done (Tiêu chí hoàn thành Tuần 4)
+
+- [x] Triển khai stack tối ưu chi phí `cassandra-dynamodb-week4` (`68 GiB` EBS gp3 Encrypted, Basic Monitoring `$0`, CWAgent `60s`, DynamoDB `SSE + PITR + TTL`), `cfn-lint` đạt exit code `0`.
+- [x] Nghiệm thu **`100% PASS`** cả 4 mẫu truy vấn `AP1–AP4` với `1.000` sự kiện định dạng LogHub Apache (`0` lệnh `Scan` trên DynamoDB, `100%` khớp `SHA-256`) và hồi quy chịu lỗi CAP (`QUORUM 100%`, `ALL 100% → 0% → 100%` sau `nodetool repair -pr`).
+- [x] Hoàn thiện đánh giá chi phí thực tế từ AWS Cost Explorer (`$0,3436 / $50,00` MTD) và mô hình TCO Break-Even (`~45 ops/s` vs On-Demand, `~225 ops/s` vs Provisioned) kèm phân tích cơ chế kỹ thuật *Why & So What*.
+- [x] Dọn dẹp hoàn toàn tài nguyên tính phí (`DELETE_COMPLETE`, kiểm toán Zero-Leak **`8/8 PASS`**, `0` EC2/EBS/EIP/NAT/DynamoDB/Alarm/Dashboard tồn dư) kèm 4 ảnh chụp AWS Console nhúng inline.
+- [x] Hoàn thiện báo cáo tổng kết toàn đồ án ([BAO_CAO.md](../BAO_CAO.md), [README.md](../README.md)), kịch bản video demo `08:45` ([DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)), kiểm toán `46` CSV khớp `SHA-256`, `20/20` unit tests PASS và ghi nhận `18,5 giờ` Tuần 4 (`74,0 giờ` lũy kế 4 tuần).
+
+## Liên kết minh chứng để sao chép
+
+- **Báo cáo Kiểm thử Tổng thể, FinOps & Tổng kết Tuần 4 (`FINAL_REPORT.md`):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_4/docs/FINAL_REPORT.md](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_4/docs/FINAL_REPORT.md).
+- **Trang tổng quan Tuần 4 (`tuan_4/README.md`):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_4/README.md](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_4/README.md).
+- **Kịch bản Video Demo ≤ 10 phút (`DEMO_SCRIPT.md`):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_4/docs/DEMO_SCRIPT.md](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_4/docs/DEMO_SCRIPT.md).
+- **Template CloudFormation Tối ưu Chi phí (`week4-cost-optimized.yaml`):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_4/infrastructure/week4-cost-optimized.yaml](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_4/infrastructure/week4-cost-optimized.yaml).
+- **Sáu bảng CSV kết quả Tuần 4:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_4/docs/Bao_cao_tuan_4_CSV_24110345_24110348](https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_4/docs/Bao_cao_tuan_4_CSV_24110345_24110348).
+- **Bốn biểu đồ PNG phân tích Tuần 4:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_4/results/charts](https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_4/results/charts).
+- **Bốn ảnh chụp AWS Console Tuần 4 (S3 `week4/`, CFN `DELETE_COMPLETE`, EC2 `Terminated`, Billing `$0.34`):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_4/results/screenshots](https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_4/results/screenshots).
+- **Nhật ký và phân công Tuần 4 (18,5 giờ; lũy kế 74,0 giờ):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_4/docs/WORKLOG.md](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_4/docs/WORKLOG.md).
