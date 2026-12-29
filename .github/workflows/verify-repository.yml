@@ -29,8 +29,11 @@ jobs:
         run: python -m unittest discover -s tuan_2/tests -v
       - name: Run Week 3 security hardening, CloudWatch telemetry and self-healing unit tests
         run: python -m unittest discover -s tuan_3/tests -v
-      - name: Lint Week 1, Week 2 and Week 3 CloudFormation templates
+      - name: Run Week 4 overall acceptance, FinOps TCO and cleanup unit tests
+        run: python -m unittest discover -s tuan_4/tests -v
+      - name: Lint Week 1, Week 2, Week 3 and Week 4 CloudFormation templates
         run: |
           cfn-lint --template tuan_1/infrastructure/week1-foundation.yaml --regions us-east-1
           cfn-lint --template tuan_2/infrastructure/week2-cluster.yaml --regions us-east-1
           cfn-lint --template tuan_3/infrastructure/week3-monitoring-security.yaml --regions us-east-1
+          cfn-lint --template tuan_4/infrastructure/week4-cost-optimized.yaml --regions us-east-1
