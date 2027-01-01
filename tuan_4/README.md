@@ -2,7 +2,7 @@
 
 **Huỳnh Hồng Thủy (`24110345`)**, **Phạm Uyên Thư (`24110348`)** — Học phần Điện toán đám mây (Cloud Computing Đợt 2, HK1 2026–2027). GVHD: **ThS. Huỳnh Xuân Phụng**.
 
-[Báo cáo Tuần 4](docs/FINAL_REPORT.md) · [Kịch bản Demo ≤ 10 phút](docs/DEMO_SCRIPT.md) · [Báo cáo Tổng hợp Toàn Đồ án](../BAO_CAO.md) · [Tổng quan dự án](../README.md) · [Danh mục minh chứng](../docs/EVIDENCE_INDEX.md)
+[Báo cáo Tuần 4](docs/FINAL_REPORT.md) · [Video Demo ≤ 10 phút (Google Drive)](https://drive.google.com/file/d/1YcY7w1UPGZJwvPAQJif72zoSX203v0Mm/view?usp=sharing) · [Kịch bản Demo](docs/DEMO_SCRIPT.md) · [Báo cáo Tổng hợp Toàn Đồ án](../BAO_CAO.md) · [Tổng quan dự án](../README.md) · [Danh mục minh chứng](../docs/EVIDENCE_INDEX.md)
 
 ## Mục tiêu và phần đã thực hiện trong Tuần 4
 
@@ -98,6 +98,7 @@ python tuan_4/scripts/collect_week4_finops.py --region us-east-1
 
 - **Báo cáo Kiểm thử Tổng thể, FinOps & Tổng kết Tuần 4 (`FINAL_REPORT.md`):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_4/docs/FINAL_REPORT.md](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_4/docs/FINAL_REPORT.md).
 - **Trang tổng quan Tuần 4 (`tuan_4/README.md`):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_4/README.md](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_4/README.md).
+- **Video Demo Đồ án (≤ 10 phút, Google Drive):** [https://drive.google.com/file/d/1YcY7w1UPGZJwvPAQJif72zoSX203v0Mm/view?usp=sharing](https://drive.google.com/file/d/1YcY7w1UPGZJwvPAQJif72zoSX203v0Mm/view?usp=sharing).
 - **Kịch bản Video Demo ≤ 10 phút (`DEMO_SCRIPT.md`):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_4/docs/DEMO_SCRIPT.md](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_4/docs/DEMO_SCRIPT.md).
 - **Template CloudFormation Tối ưu Chi phí (`week4-cost-optimized.yaml`):** [https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_4/infrastructure/week4-cost-optimized.yaml](https://github.com/UTESnake/AWS_FinalTerm_UTE/blob/main/tuan_4/infrastructure/week4-cost-optimized.yaml).
 - **Sáu bảng CSV kết quả Tuần 4:** [https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_4/docs/Bao_cao_tuan_4_CSV_24110345_24110348](https://github.com/UTESnake/AWS_FinalTerm_UTE/tree/main/tuan_4/docs/Bao_cao_tuan_4_CSV_24110345_24110348).

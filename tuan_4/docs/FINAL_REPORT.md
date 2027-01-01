@@ -4,6 +4,7 @@
 **Đề tài:** Cụm Apache Cassandra 3 node trên Amazon EC2 đối sánh với Amazon DynamoDB (*Group: Databases*)  
 **Giảng viên hướng dẫn:** ThS. Huỳnh Xuân Phụng  
 **Sinh viên thực hiện:** Huỳnh Hồng Thủy (`24110345`) · Phạm Uyên Thư (`24110348`)  
+**Video Demo Đồ án (≤ 10 phút):** [https://drive.google.com/file/d/1YcY7w1UPGZJwvPAQJif72zoSX203v0Mm/view?usp=sharing](https://drive.google.com/file/d/1YcY7w1UPGZJwvPAQJif72zoSX203v0Mm/view?usp=sharing)  
 **Phiên kiểm thử trực tiếp trên AWS:** Ngày **29/12/2026** tại **Account `263713650682`**, Region **`us-east-1`** (`cassandra-dynamodb-week4`, cuối phiên đã thu hồi `DELETE_COMPLETE`).
 
 ---

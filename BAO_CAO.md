@@ -10,7 +10,8 @@
 
 **Đề tài:** Cụm Apache Cassandra 3 node trên Amazon EC2 đối sánh với Amazon DynamoDB (*3-node Cassandra/ScyllaDB cluster on EC2 versus DynamoDB — Group: Databases*).  
 **Các mốc thực nghiệm AWS trực tiếp:** Tuần 1 (`07/12/2026`) · Tuần 2 (`13/12/2026`) · Tuần 3 (`20/12/2026`) · Tuần 4 (`29/12/2026`) tại Account `263713650682`, Region `us-east-1`.  
-**Kho lưu trữ chính:** [https://github.com/UTESnake/AWS_FinalTerm_UTE](https://github.com/UTESnake/AWS_FinalTerm_UTE).
+**Kho lưu trữ chính:** [https://github.com/UTESnake/AWS_FinalTerm_UTE](https://github.com/UTESnake/AWS_FinalTerm_UTE)  
+**Video Demo Đồ án (≤ 10 phút):** [https://drive.google.com/file/d/1YcY7w1UPGZJwvPAQJif72zoSX203v0Mm/view?usp=sharing](https://drive.google.com/file/d/1YcY7w1UPGZJwvPAQJif72zoSX203v0Mm/view?usp=sharing)
 
 ---
 

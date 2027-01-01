@@ -2,6 +2,7 @@
 
 **Đề tài:** Cụm Apache Cassandra 3 node trên Amazon EC2 đối sánh với Amazon DynamoDB (*Group: Databases*)  
 **Nhóm thực hiện:** Huỳnh Hồng Thủy (`24110345`) · Phạm Uyên Thư (`24110348`)  
+**Video Demo đã xuất bản (Google Drive):** [https://drive.google.com/file/d/1YcY7w1UPGZJwvPAQJif72zoSX203v0Mm/view?usp=sharing](https://drive.google.com/file/d/1YcY7w1UPGZJwvPAQJif72zoSX203v0Mm/view?usp=sharing)  
 **Môi trường quay:** AWS Academy Learner Lab (`Account 2637-1365-0682`, Region `us-east-1`), OBS Studio (1080p, 30 fps, bật micro thuyết minh, cắt bỏ khung OBS ở đầu và cuối video).
 
 ---
